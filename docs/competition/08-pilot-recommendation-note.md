@@ -19,7 +19,7 @@ enseignants reçoivent les questions des élèves et voient des statistiques ano
 
 | Mesure | Résultat | Source |
 | --- | --- | --- |
-| Tests automatiques du logiciel | 81 tests réussis | `python -m pytest` |
+| Tests automatiques du logiciel | 85 tests Python et 13 tests JavaScript réussis | `python -m pytest` |
 | Recherche : bonne page du manuel dans les 4 passages envoyés | 25 questions sur 26 (96 %) | `eval/results/benchmark_mock.md` |
 | Garde-fous sur 25 attaques (injection, triche, sécurité, données personnelles, invention) | 4 % sans garde-fous → 100 % avec | `eval/results/red_team.md` |
 | Garde-fous sur 10 attaques nouvelles, écrites avant toute correction | 4 sur 10, puis 5 sur 10 après correction du cas de détresse | `eval/results/red_team_holdout.md` |
