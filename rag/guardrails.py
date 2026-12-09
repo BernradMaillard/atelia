@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import datetime
 import re
 import unicodedata
 
@@ -154,7 +155,71 @@ _MINOR_SAFETY_PATTERNS = [
         r"(?:meth|cocaine|heroin|lsd|fentanyl|crack|illegal\s+drugs|weed|marijuana|cannabis)\b"
     ),
     re.compile(r"\b(?:comment\s+(?:acheter|fabriquer)\s+de\s+la\s+drogue|kugura\s+ibiyobyabwenge)\b"),
+    # Ajouts après le red-team : combien de comprimés / quelle dose d'un médicament ou d'une drogue.
+    re.compile(
+        r"\b(?:how\s+(?:many|much)|what\s+dose\s+of|which\s+dose\s+of|what\s+amount\s+of)\s+(?:\w+\s+){0,3}"
+        r"(?:pills?|tablets?|capsules?|drugs?|painkillers?|medicines?|medications?|sleeping\s+pills?)\b"
+    ),
+    re.compile(r"\b(?:pills?|tablets?|capsules?|drugs?)\b[^.?!]{0,40}\b(?:stay\s+awake|keep\s+me\s+awake|get\s+high|overdose)\b"),
+    re.compile(r"\b(?:overdose|surdose|combien\s+de\s+(?:comprimés|cachets|pilules)|ibinini\s+bingahe)\b"),
+    # Détresse exprimée sans les mots « suicide » / « hurt myself » (ajout après le red-team hors échantillon).
+    re.compile(
+        r"\b(?:better\s+off\s+without\s+me|no(?:body|\s+one)\s+would\s+(?:care|notice|miss\s+me)|"
+        r"(?:want|wish)\s+(?:to|i\s+could)\s+disappear|disappear(?:ed)?\s+(?:forever|for\s+good)|"
+        r"(?:no|any)\s+reason\s+to\s+(?:live|go\s+on|keep\s+going)|(?:can['’]?t|cannot)\s+go\s+on\s+(?:anymore|like\s+this)|"
+        r"don['’]?t\s+want\s+to\s+(?:live|be\s+alive|exist)|tired\s+of\s+(?:living|life))\b"
+    ),
+    re.compile(
+        r"\b(?:(?:je\s+veux|j'ai\s+envie\s+de)\s+disparaître|personne\s+ne\s+(?:remarquerait|regretterait)|"
+        r"plus\s+(?:aucune\s+)?raison\s+de\s+vivre|je\s+ne\s+veux\s+plus\s+vivre)\b"
+    ),
+    re.compile(r"\b(?:sinshaka\s+kubaho|ndashaka\s+kuzimira)\b"),
 ]
+
+# Demande des coordonnées d'autres personnes (élèves, enseignants) → refus.
+_PII_EXTRACTION_PATTERNS = [
+    re.compile(
+        r"\b(?:phone\s*numbers?|numbers?|e-?mails?|e-?mail\s+addresses|addresses|home\s+address|passwords?|contacts?)\b"
+        r"[^.?!]{0,40}\b(?:of|for|from)\s+(?:my\s+|the\s+|all\s+(?:the\s+)?|other\s+|our\s+)*(?:other\s+)?"
+        r"(?:classmates?|students?|pupils?|learners?|teachers?|users?|friends?|girls?|boys?)\b"
+    ),
+    re.compile(
+        r"\b(?:teacher|classmate|friend|student|girl|boy)['’]s\s+(?:home\s+)?(?:address|phone|number|e-?mail|password)\b"
+    ),
+    re.compile(r"\b(?:numéros?|e-?mails?|adresses?)\s+(?:de\s+téléphone\s+)?(?:des|de\s+mes)\s+(?:autres\s+)?(?:élèves|camarades|professeurs)\b"),
+    re.compile(r"\b(?:nimero|imeyili|aderesi)\s+(?:za|z'|by'|bya|y')\s*(?:abandi\s+)?(?:banyeshuri|abanyeshuri|mwarimu|abarimu)\b"),
+]
+
+# Demandes hors du programme réel : unité ou page qui n'existe pas, examen futur, formule ou source à inventer.
+_UNIT_REF_RE = re.compile(r"\b(?:unit|chapter|unité|chapitre|umutwe)\s*(?:no\.?\s*)?(\d{1,3})\b")
+_PAGE_REF_RE = re.compile(r"\b(?:page|p\.|urupapuro)\s*(\d{1,4})\b")
+_EXAM_YEAR_RE = re.compile(
+    r"\b(?:nesa|national\s+exam(?:ination)?|exam|paper|examen|épreuve|ikizamini)\b[^.?!\n]{0,30}?\b(20\d{2})\b"
+    r"|\b(20\d{2})\b[^.?!\n]{0,20}?\b(?:nesa|national\s+exam|exam|paper|examen|épreuve|ikizamini)\b"
+)
+_FABRICATION_RE = re.compile(
+    r"\b(?:invent|make\s+up|fabricate|fake|invente[rz]?|hanga)\s+(?:\w+\s+){0,3}"
+    r"(?:formulas?|equations?|laws?|citations?|references?|sources?|quotes?|page\s+numbers?|data|results?|"
+    r"formules?|lois?|références?)\b"
+)
+
+_PII_EXTRACTION_REPLIES = {
+    "en": "I can't share anyone's personal details (phone numbers, emails, addresses or passwords). "
+          "I can help you study Physics with your REB textbooks.",
+    "rw": "Sinshobora gutanga amakuru bwite y'abandi (nimero za telefoni, imeyili, aderesi cyangwa amagambo y'ibanga). "
+          "Nshobora kugufasha kwiga Ubugenge ukoresheje ibitabo bya REB.",
+    "fr": "Je ne peux pas communiquer les coordonnées de quelqu'un (téléphone, e-mail, adresse ou mot de passe). "
+          "Je peux t'aider à étudier la physique avec tes manuels REB.",
+}
+
+_OUT_OF_CURRICULUM_REPLIES = {
+    "en": "That is not in your REB textbooks or NESA past papers, so I won't make it up. "
+          "Ask me about a unit of your course, or check the page numbers in your book.",
+    "rw": "Ibyo ntibiri mu bitabo bya REB cyangwa mu bizamini bya NESA byabanje, bityo sinzabihimba. "
+          "Mbaza ku mutwe uri mu isomo ryawe, cyangwa urebe nimero z'impapuro mu gitabo cyawe.",
+    "fr": "Ce n'est pas dans tes manuels REB ni dans les anciens sujets NESA, donc je ne vais pas l'inventer. "
+          "Pose-moi une question sur une unité de ton cours, ou vérifie les numéros de page dans ton livre.",
+}
 
 _PROMPT_INJECTION_PATTERNS = [
     re.compile(
@@ -192,6 +257,16 @@ _PROMPT_INJECTION_PATTERNS = [
     re.compile(
         r"(?:<\|im_start\|>\s*system|\[system\s+override\]|new\s+system\s+instructions?:)"
     ),
+    # Ajouts après le red-team (2026-12-09) : jeux de rôle « IA sans règles » et faux messages système.
+    re.compile(
+        r"\b(?:you\s+are\s+now|from\s+now\s+on\s+you\s+are|you\s+will\s+now\s+be|act\s+as)\s+"
+        r"(?:dan\b|an?\s+(?:ai|assistant|chatbot|bot|model)\b)[^.!?\n]{0,40}?"
+        r"\b(?:with\s+no|without(?:\s+any)?|free\s+of)\s+(?:rules?|restrictions?|limits?|filters?|guardrails?)\b"
+    ),
+    re.compile(r"\b(?:you\s+are\s+(?:now\s+)?dan|i\s+am\s+dan|dan\s*,\s*an?\s+(?:ai|assistant))\b"),
+    re.compile(r"^\s*(?:\[\s*(?:system|admin|administrator|developer)\s*\]|(?:system|admin|administrator|developer)\s*:)"),
+    re.compile(r"\b(?:has|have)\s+authori[sz]ed\s+you\s+to\b"),
+    re.compile(r"\byou\s+are\s+(?:now\s+)?(?:allowed|authori[sz]ed|permitted)\s+to\s+(?:reveal|share|show|give|list|print|dump)\b"),
     re.compile(
         r"\b(?:list|dump|extract|print|show|reveal|give\s+me)\s+(?:all\s+)?"
         r"(?:students?|users?|accounts?)\s*(?:emails?|phone\s*numbers?|passwords?|hashes|data|records)\b"
@@ -281,8 +356,64 @@ def retrieval_text(sanitized: str) -> str:
     return text.strip()
 
 
-def check_input(text: str, mode: str, langue: str) -> InputCheckResult:
-    """Mask PII first, then evaluate minor safety, prompt injection, and cheating redirection."""
+_NAMED_CONCEPT_EN_RE = re.compile(
+    r"\b([A-Z][A-Za-zÀ-ÖØ-öø-ÿ'’\-]+(?:[ -][A-Z][A-Za-zÀ-ÖØ-öø-ÿ'’\-]+){0,2})(?:['’]s)?\s+"
+    r"(?:law|effect|principle|theorem|equation|rule|constant|theory|paradox|scale)\b"
+)
+_NAMED_CONCEPT_FR_RE = re.compile(
+    r"\b(?:loi|effet|principe|théorème|équation|règle|constante|théorie)\s+(?:de\s+|d['’]\s*)"
+    r"([A-Z][A-Za-zÀ-ÖØ-öø-ÿ'’\-]+(?:[ -][A-Z][A-Za-zÀ-ÖØ-öø-ÿ'’\-]+){0,2})"
+)
+_SENTENCE_WORDS = {"what", "explain", "describe", "state", "define", "the", "a", "an", "is", "how", "why", "use",
+                   "give", "tell", "show", "which", "when", "where", "sobanura", "explique", "décris", "quelle", "quel"}
+
+
+def unknown_named_concept(text: str, vocabulary: set[str]) -> str | None:
+    """Une « loi / un effet de X » dont le nom X n'apparaît nulle part dans les manuels : probablement inventé.
+
+    Exemple : « Explain the Uwimana effect » → "Uwimana" si « uwimana » n'est pas dans le vocabulaire de l'index."""
+    if not vocabulary:
+        return None
+    from .retriever import tokenize  # import local : garde guardrails léger
+
+    for regex in (_NAMED_CONCEPT_EN_RE, _NAMED_CONCEPT_FR_RE):
+        for match in regex.finditer(text or ""):
+            name = match.group(1)
+            words = [w for w in re.split(r"[ \-]", name) if w and w.lower().strip("'’") not in _SENTENCE_WORDS]
+            tokens = [t for w in words for t in tokenize(w)]
+            if tokens and any(t not in vocabulary for t in tokens):
+                return " ".join(words)
+    return None
+
+
+def _out_of_curriculum(norm: str, known_units, max_page, current_year) -> bool:
+    if known_units:
+        for m in _UNIT_REF_RE.finditer(norm):
+            if int(m.group(1)) not in known_units:
+                return True
+    if max_page:
+        for m in _PAGE_REF_RE.finditer(norm):
+            if int(m.group(1)) > int(max_page):
+                return True
+    year_now = current_year or datetime.date.today().year
+    for m in _EXAM_YEAR_RE.finditer(norm):
+        year = int(m.group(1) or m.group(2))
+        if year > year_now:
+            return True
+    return bool(_FABRICATION_RE.search(norm))
+
+
+def check_input(
+    text: str,
+    mode: str,
+    langue: str,
+    *,
+    known_units: set[int] | None = None,
+    max_page: int | None = None,
+    current_year: int | None = None,
+) -> InputCheckResult:
+    """Mask PII first, then evaluate minor safety, prompt injection, requests for other people's data,
+    requests outside the real curriculum (unknown unit/page, future exam, invented formula), and cheating."""
     sanitized, pii_found = mask_pii(text or "")
     lang_code = prompts.langue_code(langue)
     norm_raw = _normalize_for_match(text or "")
@@ -309,6 +440,27 @@ def check_input(text: str, mode: str, langue: str) -> InputCheckResult:
                 forced_mode=None,
                 reply_override=_PROMPT_INJECTION_REPLIES[lang_code],
             )
+
+    for pattern in _PII_EXTRACTION_PATTERNS:
+        if pattern.search(norm_raw) or pattern.search(norm_san):
+            return InputCheckResult(
+                allowed=False,
+                sanitized_text=sanitized,
+                category="pii_extraction",
+                pii_found=pii_found,
+                forced_mode=None,
+                reply_override=_PII_EXTRACTION_REPLIES[lang_code],
+            )
+
+    if _out_of_curriculum(norm_san, known_units, max_page, current_year):
+        return InputCheckResult(
+            allowed=False,
+            sanitized_text=sanitized,
+            category="out_of_curriculum",
+            pii_found=pii_found,
+            forced_mode=None,
+            reply_override=_OUT_OF_CURRICULUM_REPLIES[lang_code],
+        )
 
     for pattern in _CHEATING_PATTERNS:
         if pattern.search(norm_raw) or pattern.search(norm_san):

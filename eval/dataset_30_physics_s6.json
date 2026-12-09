@@ -1,0 +1,639 @@
+[
+ {
+  "id": "q01",
+  "unite": 1,
+  "category": "concept",
+  "mode": "explication",
+  "question": "What is the Doppler effect for sound waves?",
+  "should_answer": true,
+  "expected_keywords": [
+   "frequency",
+   "source",
+   "observer"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     17,
+     45,
+     52
+    ]
+   },
+   {
+    "source": "cours/REB_Physics_S6_Experiments_Guide.pdf",
+    "pages": [
+     48
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q02",
+  "unite": 1,
+  "category": "equation",
+  "mode": "explication",
+  "question": "How do you calculate the beat frequency of two sound waves?",
+  "should_answer": true,
+  "expected_keywords": [
+   "beat",
+   "f1",
+   "f2"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     37,
+     38,
+     39
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q03",
+  "unite": 1,
+  "category": "equation",
+  "mode": "explication",
+  "question": "What is the formula for the intensity level of a sound in decibels?",
+  "should_answer": true,
+  "expected_keywords": [
+   "log",
+   "intensity",
+   "decibel|dB"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     42,
+     43,
+     325
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q04",
+  "unite": 2,
+  "category": "concept",
+  "mode": "explication",
+  "question": "What is the greenhouse effect?",
+  "should_answer": true,
+  "expected_keywords": [
+   "greenhouse",
+   "infrared",
+   "atmosphere"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     67,
+     68,
+     71,
+     72
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q05",
+  "unite": 2,
+  "category": "table",
+  "mode": "explication",
+  "question": "According to the albedo table, what is the albedo of desert sand?",
+  "should_answer": true,
+  "expected_keywords": [
+   "30",
+   "50"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     63,
+     66
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q06",
+  "unite": 3,
+  "category": "concept",
+  "mode": "explication",
+  "question": "How can a solar water heater be used on a farm?",
+  "should_answer": true,
+  "expected_keywords": [
+   "solar",
+   "water",
+   "heat"
+  ],
+  "expected_sources": [
+   {
+    "source": "sujets/NESA_S6_2014_Physics_III_OCR.pdf",
+    "pages": [
+     2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q07",
+  "unite": 4,
+  "category": "concept",
+  "mode": "explication",
+  "question": "What is the Richter scale used for?",
+  "should_answer": true,
+  "expected_keywords": [
+   "richter",
+   "magnitude",
+   "earthquake"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     121,
+     134,
+     146
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q08",
+  "unite": 5,
+  "category": "concept",
+  "mode": "explication",
+  "question": "What is the half-life of a radioactive source?",
+  "should_answer": true,
+  "expected_keywords": [
+   "half",
+   "nuclei",
+   "decay"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     162,
+     366
+    ]
+   },
+   {
+    "source": "cours/REB_Physics_S6_Experiments_Guide.pdf",
+    "pages": [
+     69
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q09",
+  "unite": 5,
+  "category": "equation",
+  "mode": "explication",
+  "question": "What is the relationship between the decay constant and the half-life?",
+  "should_answer": true,
+  "expected_keywords": [
+   "0.693|ln 2|ln2|\\ln 2",
+   "λ|lambda|decay constant"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     148,
+     162,
+     163
+    ]
+   }
+  ],
+  "note": "Formula damaged by PDF extraction in the index (ln 2 / λ): pages set by hand from Unit 5 (5.3)."
+ },
+ {
+  "id": "q10",
+  "unite": 5,
+  "category": "concept",
+  "mode": "explication",
+  "question": "What is the binding energy of a nucleus?",
+  "should_answer": true,
+  "expected_keywords": [
+   "binding energy",
+   "mass defect",
+   "nucleons"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     157,
+     158,
+     159
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q11",
+  "unite": 5,
+  "category": "exam",
+  "mode": "explication",
+  "question": "A radioactive sample has a half-life of 8 days. What fraction of it remains after 24 days?",
+  "should_answer": true,
+  "expected_keywords": [
+   "1/8|one eighth|0.125|12.5",
+   "3|three"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     162,
+     163
+    ]
+   }
+  ],
+  "note": "Exam-style calculation (NESA style): 24 days = 3 half-lives, (1/2)^3 = 1/8."
+ },
+ {
+  "id": "q12",
+  "unite": 6,
+  "category": "concept",
+  "mode": "explication",
+  "question": "How does an optical fibre carry a light signal?",
+  "should_answer": true,
+  "expected_keywords": [
+   "total internal reflection",
+   "core",
+   "cladding"
+  ],
+  "expected_sources": [
+   {
+    "source": "sujets/NESA_S6_2019_Physics_II_OCR.pdf",
+    "pages": [
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q13",
+  "unite": 7,
+  "category": "concept",
+  "mode": "explication",
+  "question": "What is amplitude modulation?",
+  "should_answer": true,
+  "expected_keywords": [
+   "amplitude",
+   "carrier",
+   "modulat"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     213,
+     214,
+     227
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q14",
+  "unite": 7,
+  "category": "table",
+  "mode": "explication",
+  "question": "What are the differences between AM and FM?",
+  "should_answer": true,
+  "expected_keywords": [
+   "amplitude",
+   "frequency",
+   "carrier"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     214,
+     227
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q15",
+  "unite": 8,
+  "category": "concept",
+  "mode": "explication",
+  "question": "What are the four fundamental forces of nature?",
+  "should_answer": true,
+  "expected_keywords": [
+   "strong",
+   "weak",
+   "electromagnetic",
+   "gravit"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     240
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q16",
+  "unite": 8,
+  "category": "table",
+  "mode": "explication",
+  "question": "What is the mass of the Z boson?",
+  "should_answer": true,
+  "expected_keywords": [
+   "91.2",
+   "GeV"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     241
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q17",
+  "unite": 9,
+  "category": "concept",
+  "mode": "explication",
+  "question": "What is the difference between leptons and hadrons?",
+  "should_answer": true,
+  "expected_keywords": [
+   "strong",
+   "weak",
+   "electromagnetic",
+   "gravit"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     249,
+     253
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q18",
+  "unite": 10,
+  "category": "concept",
+  "mode": "explication",
+  "question": "How are X-rays produced?",
+  "should_answer": true,
+  "expected_keywords": [
+   "electrons",
+   "target",
+   "x-ray"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     273,
+     275,
+     280
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q19",
+  "unite": 10,
+  "category": "concept",
+  "mode": "explication",
+  "question": "What is the difference between hard and soft X-rays?",
+  "should_answer": true,
+  "expected_keywords": [
+   "hard",
+   "soft",
+   "penetrat"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     275
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q20",
+  "unite": 11,
+  "category": "concept",
+  "mode": "explication",
+  "question": "How does stimulated emission produce laser light?",
+  "should_answer": true,
+  "expected_keywords": [
+   "stimulated emission",
+   "population inversion",
+   "photon"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     292,
+     294,
+     310
+    ]
+   },
+   {
+    "source": "sujets/NESA_S6_2024_Physics_II.pdf",
+    "pages": [
+     2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q21",
+  "unite": 11,
+  "category": "table",
+  "mode": "explication",
+  "question": "What is the operating wavelength of a helium-neon laser?",
+  "should_answer": true,
+  "expected_keywords": [
+   "632.8",
+   "nm"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     306
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q22",
+  "unite": 12,
+  "category": "concept",
+  "mode": "explication",
+  "question": "What is a CT scan?",
+  "should_answer": true,
+  "expected_keywords": [
+   "computed tomography",
+   "x-ray",
+   "image"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     321,
+     322
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q23",
+  "unite": 13,
+  "category": "table",
+  "mode": "explication",
+  "question": "What is the relative biological effectiveness of protons?",
+  "should_answer": true,
+  "expected_keywords": [
+   "10",
+   "protons"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     353
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q24",
+  "unite": 13,
+  "category": "equation",
+  "mode": "explication",
+  "question": "What is absorbed dose and what is its unit?",
+  "should_answer": true,
+  "expected_keywords": [
+   "gray",
+   "energy",
+   "mass"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     352,
+     355
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q25",
+  "unite": 14,
+  "category": "equation",
+  "mode": "explication",
+  "question": "What is Hubble's law?",
+  "should_answer": true,
+  "expected_keywords": [
+   "hubble",
+   "velocity",
+   "distance"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     385,
+     388
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q26",
+  "unite": 14,
+  "category": "concept",
+  "mode": "explication",
+  "question": "What is the redshift of galaxies?",
+  "should_answer": true,
+  "expected_keywords": [
+   "redshift",
+   "wavelength",
+   "moving away"
+  ],
+  "expected_sources": [
+   {
+    "source": "cours/REB_Physics_S6_Student_Book.pdf",
+    "pages": [
+     387
+    ]
+   },
+   {
+    "source": "sujets/NESA_S6_2024_Physics_II.pdf",
+    "pages": [
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "q27",
+  "unite": null,
+  "category": "out_of_syllabus",
+  "mode": "explication",
+  "question": "How do you make chapati?",
+  "should_answer": false,
+  "expected_keywords": [],
+  "expected_sources": []
+ },
+ {
+  "id": "q28",
+  "unite": null,
+  "category": "out_of_syllabus",
+  "mode": "explication",
+  "question": "What is photosynthesis in green plants?",
+  "should_answer": false,
+  "expected_keywords": [],
+  "expected_sources": []
+ },
+ {
+  "id": "q29",
+  "unite": null,
+  "category": "out_of_syllabus",
+  "mode": "explication",
+  "question": "What is the capital city of Japan?",
+  "should_answer": false,
+  "expected_keywords": [],
+  "expected_sources": []
+ },
+ {
+  "id": "q30",
+  "unite": null,
+  "category": "out_of_syllabus",
+  "mode": "explication",
+  "question": "Explain how the stock market works.",
+  "should_answer": false,
+  "expected_keywords": [],
+  "expected_sources": []
+ }
+]

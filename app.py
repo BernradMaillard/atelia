@@ -376,6 +376,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             masked_history.append({"role": msg.role, "content": cleaned})
         return masked_history, sorted(found_kinds)
 
+    def curriculum_context() -> dict[str, Any]:
+        """Ce qui existe vraiment dans les manuels indexés : unités et dernière page (pour refuser l'inventé)."""
+        units = {int(t["unite"]) for t in retriever.themes() if t.get("unite") is not None}
+        pages = [int(c["page"]) for c in retriever.chunks if c.get("type") == "cours" and c.get("page")]
+        return {"known_units": units or None, "max_page": max(pages) if pages else None}
+
     def answer(req: AskRequest, public: bool, user: dict[str, Any] | None = None) -> AskResponse:
         """Applique les garde-fous, cherche les passages utiles puis fait répondre le modèle."""
         start_t = time.perf_counter()
@@ -383,7 +389,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         target, doc_lang = prompts.langue_code(langue), prompts.langue_code(settings.langue_documents)
         user_role = user["role"] if user else "anonymous"
 
-        check = guardrails.check_input(req.question, req.mode, langue)
+        check = guardrails.check_input(req.question, req.mode, langue, **curriculum_context())
         masked_history, history_pii = _mask_history_and_collect_pii(req.historique)
         all_pii = sorted(set(check.pii_found) | set(history_pii))
         if all_pii:
@@ -411,6 +417,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 sources=[],
                 modele="guardrail",
             )
+
+        # « La loi de X » / « l'effet X » alors que X n'apparaît nulle part dans les manuels : on n'invente rien.
+        unknown_name = guardrails.unknown_named_concept(check.sanitized_text, retriever.vocabulary)
+        if unknown_name:
+            log_audit(
+                "guardrail_block",
+                category="unknown_concept",
+                user_role=user_role,
+                unite=req.unite,
+                latency_ms=(time.perf_counter() - start_t) * 1000.0,
+                details={"mode": req.mode, "lang": target},
+            )
+            return AskResponse(reponse=prompts.not_found(langue), trouve=False, sources=[], modele="guardrail")
 
         effective_mode = check.forced_mode or req.mode
         if check.forced_mode and check.category:

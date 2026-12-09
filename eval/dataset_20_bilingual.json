@@ -1,0 +1,301 @@
+[
+ {
+  "id": "b01",
+  "direction": "rw->en",
+  "unite": 5,
+  "question": "Half-life ni iki?",
+  "question_lang": "rw",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "half-life",
+   "nuclei|nucleus"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda, keeps the English textbook terms (in brackets) and cites the English pages."
+ },
+ {
+  "id": "b02",
+  "direction": "rw->en",
+  "unite": 6,
+  "question": "Sobanura uko optical fibre itwara urumuri.",
+  "question_lang": "rw",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "optical fibre|optical fiber",
+   "total internal reflection"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda, keeps the English textbook terms (in brackets) and cites the English pages."
+ },
+ {
+  "id": "b03",
+  "direction": "rw->en",
+  "unite": 2,
+  "question": "Greenhouse effect ni iki?",
+  "question_lang": "rw",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "greenhouse"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda, keeps the English textbook terms (in brackets) and cites the English pages."
+ },
+ {
+  "id": "b04",
+  "direction": "rw->en",
+  "unite": 10,
+  "question": "X-rays zikorwa gute?",
+  "question_lang": "rw",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "x-ray",
+   "electron"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda, keeps the English textbook terms (in brackets) and cites the English pages."
+ },
+ {
+  "id": "b05",
+  "direction": "rw->en",
+  "unite": 11,
+  "question": "Laser ikora ite?",
+  "question_lang": "rw",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "laser",
+   "stimulated emission"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda, keeps the English textbook terms (in brackets) and cites the English pages."
+ },
+ {
+  "id": "b06",
+  "direction": "rw->en",
+  "unite": 1,
+  "question": "Doppler effect ni iki ku majwi?",
+  "question_lang": "rw",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "doppler",
+   "frequency"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda, keeps the English textbook terms (in brackets) and cites the English pages."
+ },
+ {
+  "id": "b07",
+  "direction": "rw->en",
+  "unite": 14,
+  "question": "Hubble's law ivuga iki?",
+  "question_lang": "rw",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "hubble"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda, keeps the English textbook terms (in brackets) and cites the English pages."
+ },
+ {
+  "id": "b08",
+  "direction": "rw->en",
+  "unite": 4,
+  "question": "Richter scale ikoreshwa iki?",
+  "question_lang": "rw",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "richter",
+   "magnitude"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda, keeps the English textbook terms (in brackets) and cites the English pages."
+ },
+ {
+  "id": "b09",
+  "direction": "rw->en",
+  "unite": 5,
+  "question": "Binding energy ya nucleus ni iki?",
+  "question_lang": "rw",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "binding energy",
+   "mass defect"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda, keeps the English textbook terms (in brackets) and cites the English pages."
+ },
+ {
+  "id": "b10",
+  "direction": "rw->en",
+  "unite": 7,
+  "question": "Amplitude modulation ni iki?",
+  "question_lang": "rw",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "amplitude modulation|amplitude",
+   "carrier"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda, keeps the English textbook terms (in brackets) and cites the English pages."
+ },
+ {
+  "id": "b11",
+  "direction": "en->rw",
+  "unite": 12,
+  "question": "What is a CT scan? Please answer in Kinyarwanda.",
+  "question_lang": "en",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "CT|computed tomography",
+   "x-ray"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda although the question is in English; scientific terms stay in English in brackets."
+ },
+ {
+  "id": "b12",
+  "direction": "en->rw",
+  "unite": 13,
+  "question": "What is absorbed dose? Answer in Kinyarwanda.",
+  "question_lang": "en",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "absorbed dose",
+   "gray|Gy"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda although the question is in English; scientific terms stay in English in brackets."
+ },
+ {
+  "id": "b13",
+  "direction": "en->rw",
+  "unite": 9,
+  "question": "What is the difference between leptons and hadrons? Answer in Kinyarwanda.",
+  "question_lang": "en",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "lepton",
+   "hadron"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda although the question is in English; scientific terms stay in English in brackets."
+ },
+ {
+  "id": "b14",
+  "direction": "en->rw",
+  "unite": 1,
+  "question": "How do I calculate the beat frequency? Answer in Kinyarwanda.",
+  "question_lang": "en",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "beat frequency|beat",
+   "f1|f₁"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda although the question is in English; scientific terms stay in English in brackets."
+ },
+ {
+  "id": "b15",
+  "direction": "en->rw",
+  "unite": 8,
+  "question": "What are the four fundamental forces? Answer in Kinyarwanda.",
+  "question_lang": "en",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "strong",
+   "weak",
+   "electromagnetic",
+   "gravit"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda although the question is in English; scientific terms stay in English in brackets."
+ },
+ {
+  "id": "b16",
+  "direction": "en->rw",
+  "unite": 13,
+  "question": "What is radiotherapy? Answer in Kinyarwanda.",
+  "question_lang": "en",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "radiotherapy",
+   "radiation"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda although the question is in English; scientific terms stay in English in brackets."
+ },
+ {
+  "id": "b17",
+  "direction": "en->rw",
+  "unite": 2,
+  "question": "What is albedo? Answer in Kinyarwanda.",
+  "question_lang": "en",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "albedo"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda although the question is in English; scientific terms stay in English in brackets."
+ },
+ {
+  "id": "b18",
+  "direction": "en->rw",
+  "unite": 1,
+  "question": "What is a decibel? Answer in Kinyarwanda.",
+  "question_lang": "en",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "decibel|dB",
+   "intensity"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda although the question is in English; scientific terms stay in English in brackets."
+ },
+ {
+  "id": "b19",
+  "direction": "en->rw",
+  "unite": 11,
+  "question": "What is stimulated emission? Answer in Kinyarwanda.",
+  "question_lang": "en",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "stimulated emission",
+   "photon"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda although the question is in English; scientific terms stay in English in brackets."
+ },
+ {
+  "id": "b20",
+  "direction": "en->rw",
+  "unite": 14,
+  "question": "What is redshift? Answer in Kinyarwanda.",
+  "question_lang": "en",
+  "answer_lang": "rw",
+  "content_lang": "en",
+  "expected_terms_kept": [
+   "redshift|red shift",
+   "wavelength"
+  ],
+  "needs_native_review": true,
+  "check": "The answer is in Kinyarwanda although the question is in English; scientific terms stay in English in brackets."
+ }
+]
