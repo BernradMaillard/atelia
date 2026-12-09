@@ -7,11 +7,13 @@ from pathlib import Path
 from rag.config import get_settings
 from rag.ingest import (
     build_index,
+    chunk_text,
     clean_text,
     detect_section,
     extract_tables_markdown,
     format_table_markdown,
     is_noise_chunk,
+    read_pdf,
 )
 from rag.units import detect_units
 
@@ -186,3 +188,88 @@ def test_detect_units_handles_multiline_unit_banner():
 
     units = detect_units(pages)
     assert units[258] == (10, "Unit 10: Effect of x-rays")
+
+
+def test_read_pdf_resets_pages_on_mid_doc_failure_and_recovers_per_page_extract_error(monkeypatch, tmp_path):
+    import pdfplumber
+
+    pdf_path = tmp_path / "two_pages.pdf"
+    _make_sample_pdf(pdf_path)
+
+    class _GoodPage1:
+        def extract_text(self):
+            return "Page 1 text before error."
+
+        def extract_tables(self):
+            return [[["Isotope", "Half-life"], ["C-14", "5730 y"]]]
+
+    class _BadIterPages:
+        def __iter__(self):
+            yield _GoodPage1()
+            raise RuntimeError("mid-document stream failure")
+
+    class _MidFailPdf:
+        pages = _BadIterPages()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(pdfplumber, "open", lambda *_a, **_kw: _MidFailPdf())
+    mid_fail_pages = read_pdf(pdf_path)
+    assert [p for p, _ in mid_fail_pages] == [1, 2]
+    assert "Radioactive decay" in mid_fail_pages[0][1]
+
+    class _BrokenExtractPage2:
+        def extract_text(self):
+            raise ValueError("malformed page font")
+
+        def extract_tables(self):
+            return []
+
+    class _PerPagePdf:
+        pages = [_GoodPage1(), _BrokenExtractPage2()]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(pdfplumber, "open", lambda *_a, **_kw: _PerPagePdf())
+    per_page_pages = read_pdf(pdf_path)
+    assert [p for p, _ in per_page_pages] == [1, 2]
+    assert "| Isotope | Half-life |" in per_page_pages[0][1]
+    assert "2024-2025-NESA 031-Page 2 of 8" in per_page_pages[1][1]
+
+
+def test_chunk_text_does_not_slice_markdown_table_in_overlap():
+    table = (
+        "| Isotope | Half-life |\n"
+        "| --- | --- |\n"
+        "| C-14 | 5730 y |\n"
+        "| U-238 | 4.5e9 y |\n"
+        "| K-40 | 1.25e9 y |"
+    )
+    short_next = (
+        "Radioactive decay is exponential and follows a constant decay rate "
+        "measured in becquerels for physics experiments."
+    )
+    chunks = chunk_text(f"{table}\n\n{short_next}", size=140, overlap=40)
+    assert len(chunks) == 2
+    assert "| K-40 | 1.25e9 y |" in chunks[0]
+    assert "|" not in chunks[1]
+    assert chunks[1].startswith("Radioactive decay")
+
+    long_next = (
+        "Radioactive nuclei emit alpha, beta, or gamma radiation spontaneously over time. "
+        "The activity of a sample decreases exponentially with time according to its decay constant. "
+        "Geiger counters measure counts per second accurately in laboratory demonstrations."
+    )
+    chunks_long = chunk_text(f"{table}\n\n{long_next}", size=140, overlap=40)
+    assert len(chunks_long) >= 2
+    assert "| K-40 | 1.25e9 y |" in chunks_long[0]
+    assert "|" not in chunks_long[1]
+    assert chunks_long[1].startswith("Radioactive nuclei")

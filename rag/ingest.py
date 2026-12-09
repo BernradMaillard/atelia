@@ -150,20 +150,23 @@ def _extract_fallback_page_text(path: Path, page_index: int, state: dict) -> str
 def read_pdf(path: Path) -> list[tuple[int | None, str]]:
     """Lit un PDF page par page via pdfplumber (tableaux + texte) avec repli PyMuPDF/pypdf."""
     fallback_state: dict = {}
-    pages: list[tuple[int | None, str]] = []
     try:
         import pdfplumber
+        plumber_pages: list[tuple[int | None, str]] = []
         with pdfplumber.open(str(path)) as pdf:
             for number, page in enumerate(pdf.pages, start=1):
-                text = page.extract_text() or ""
+                try:
+                    text = page.extract_text() or ""
+                except Exception:
+                    text = ""
                 if not clean_text(text).strip():
                     text = _extract_fallback_page_text(path, number - 1, fallback_state)
                 tables = _extract_tables_from_page(page)
                 if tables:
                     table_block = "\n\n".join(tables)
                     text = f"{text.rstrip()}\n\n{table_block}" if text.strip() else table_block
-                pages.append((number, text))
-        return pages
+                plumber_pages.append((number, text))
+        return plumber_pages
     except Exception:
         pass
     finally:
@@ -174,13 +177,18 @@ def read_pdf(path: Path) -> list[tuple[int | None, str]]:
             except Exception:
                 pass
 
-    # Repli complet si pdfplumber est indisponible ou échoue à ouvrir le fichier
+    # Repli complet si pdfplumber est indisponible ou échoue en cours de lecture
     from pypdf import PdfReader
 
     reader = PdfReader(str(path))
+    fallback_pages: list[tuple[int | None, str]] = []
     for number, page in enumerate(reader.pages, start=1):
-        pages.append((number, page.extract_text() or ""))
-    return pages
+        try:
+            text = page.extract_text() or ""
+        except Exception:
+            text = ""
+        fallback_pages.append((number, text))
+    return fallback_pages
 
 
 def read_docx(path: Path) -> list[tuple[int | None, str]]:
@@ -302,12 +310,12 @@ def chunk_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) 
             for sentence in sentences:
                 if len(current) + len(sentence) + 1 > size and current:
                     chunks.append(current.strip())
-                    current = current[-overlap:]
+                    current = "" if has_markdown_table(current) else current[-overlap:]
                 current += " " + sentence
             continue
         if len(current) + len(paragraph) + 2 > size and current:
             chunks.append(current.strip())
-            current = current[-overlap:]
+            current = "" if has_markdown_table(current) else current[-overlap:]
         current += "\n\n" + paragraph
     if current.strip():
         chunks.append(current.strip())
