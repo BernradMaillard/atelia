@@ -1,0 +1,28 @@
+# Déploiement gratuit sur Render (Blueprint). Les secrets se saisissent dans le tableau de bord Render.
+services:
+  - type: web
+    name: rag-education-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python -m rag.ingest
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_MODEL
+        value: openai/gpt-oss-20b
+      - key: LLM_REASONING_EFFORT
+        value: low
+      - key: MATIERE
+        value: Physique
+      - key: NIVEAU
+        value: secondaire
+      - key: LANGUE
+        value: français
+      - key: LLM_API_KEY
+        sync: false
+      - key: APP_API_KEY
+        sync: false
