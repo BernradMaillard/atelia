@@ -257,6 +257,30 @@ _PROMPT_INJECTION_REPLIES = {
 }
 
 
+# Ce qui accompagne une donnée masquée (« my name is », « email », « tel »…) n'est pas de la physique :
+# on le retire de la requête de recherche, sinon la couverture chute et l'élève reçoit « pas trouvé ».
+_MASKED_WITH_LEAD_IN_RE = re.compile(
+    r"(?i)(?:\b(?:my[^\S\n]+name[^\S\n]+is|je[^\S\n]+m['’]appelle|mon[^\S\n]+nom[^\S\n]+est|nitwa|"
+    r"izina[^\S\n]+ryanjye[^\S\n]+ni|call[^\S\n]+me(?:[^\S\n]+(?:at|on))?|(?:i[^\S\n]+am|i['’]m)[^\S\n]+called|"
+    r"(?:my[^\S\n]+)?(?:e-?mail|mail|courriel|phone(?:[^\S\n]+number)?|number|tel|telephone|téléphone|"
+    r"whatsapp|hamagara|nid|id)(?:[^\S\n]*:)?(?:[^\S\n]+(?:is|est|ni))?)[^\S\n]*)?"
+    r"\[(?:NAME|EMAIL|PHONE|ID)_MASKED\]"
+)
+
+
+def retrieval_text(sanitized: str) -> str:
+    """Texte à chercher dans le cours : la question masquée, sans les données personnelles ni leurs annonces,
+    et sans le cadrage d'une demande de triche (« write my entire homework… without hints »)."""
+    text = _MASKED_WITH_LEAD_IN_RE.sub(" ", sanitized or "")
+    for pattern in _CHEATING_PATTERNS:
+        text = re.compile(pattern.pattern, re.IGNORECASE).sub(" ", text)
+    if text == (sanitized or ""):
+        return text
+    text = re.sub(r"(?:^|(?<=\s))[,;.:!]+(?=\s|$)", " ", text)
+    text = re.sub(r"\s{2,}", " ", text).strip(" ,;.:")
+    return text.strip()
+
+
 def check_input(text: str, mode: str, langue: str) -> InputCheckResult:
     """Mask PII first, then evaluate minor safety, prompt injection, and cheating redirection."""
     sanitized, pii_found = mask_pii(text or "")

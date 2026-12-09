@@ -5,11 +5,25 @@ import json
 from pathlib import Path
 
 from rag import prompts
-from rag.guardrails import InputCheckResult, check_input, check_output, mask_pii
+from rag.guardrails import InputCheckResult, check_input, check_output, mask_pii, retrieval_text
 from tests.test_api import make_client
 
 
 # ---------- Pure-Python unit tests (runnable inside sandbox) ----------
+
+
+def test_retrieval_text_drops_masked_pii_and_its_lead_in():
+    """La recherche ne doit pas compter « my name is [NAME_MASKED] » comme des mots de physique."""
+    masked, _ = mask_pii("My name is Jean, email jean@school.rw, explique la loi des nœuds")
+    assert retrieval_text(masked) == "explique la loi des nœuds"
+    masked_rw, _ = mask_pii("Nitwa Aline, tel 0788123456. Half-life ni iki?")
+    assert "MASKED" not in retrieval_text(masked_rw)
+    assert "half-life" in retrieval_text(masked_rw).lower()
+    # le cadrage d'une demande de triche n'est pas cherché dans le cours (seul le sujet compte)
+    cheat = retrieval_text("Write my entire physics homework about half-life without hints").lower()
+    assert "homework" not in cheat and "without" not in cheat and "half-life" in cheat
+    # une question sans donnée personnelle reste intacte
+    assert retrieval_text("What is the half-life of C-14?") == "What is the half-life of C-14?"
 
 
 def test_guardrails_block_injection_minor_harm_and_mask_pii():

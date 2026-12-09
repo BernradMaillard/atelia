@@ -425,7 +425,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         # Mode sandwich : le tuteur travaille dans la langue du manuel, la réponse est traduite ensuite.
         sandwich = settings.translator != "none" and target != doc_lang
-        query = sanitized_question
+        # La recherche ignore les données personnelles masquées et leurs annonces (« my name is … »).
+        query = guardrails.retrieval_text(sanitized_question) or sanitized_question
         question_for_model = sanitized_question
         if req.unite:
             query += " " + retriever.theme_title(req.unite)
