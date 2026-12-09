@@ -1,3 +1,5 @@
+<img src="docs/assets/atelia-logo.png" alt="Atelia AI" width="420">
+
 # API RAG éducation : un tuteur IA à partir de vos cours et anciens sujets
 
 Ce kit crée une **API** qu'une application d'éducation (web ou mobile) peut appeler.

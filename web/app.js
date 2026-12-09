@@ -574,7 +574,11 @@ function renderSources(sources) {
   return wrap;
 }
 
-function tutorAvatar() { return el("div", { class: "avatar small", "aria-hidden": "true" }, icon("explication", 22, 2.4)); }
+// L'avatar du tuteur est le logo d'Atelia (même image que l'icône de l'application, déjà en cache).
+function logoAvatar(cls = "avatar") {
+  return el("div", { class: cls + " logo-avatar", "aria-hidden": "true" }, el("img", { src: "/web/icons/icon-192.png", alt: "" }));
+}
+function tutorAvatar() { return logoAvatar("avatar small"); }
 
 function questionBefore(index) {
   for (let i = index - 1; i >= 0; i--) if (messages[i].role === "user") return messages[i];
@@ -675,7 +679,7 @@ function renderWelcome() {
   }
   return el("section", { class: "welcome" }, [
     el("div", { class: "intro" }, [
-      el("div", { class: "avatar", "aria-hidden": "true" }, icon("explication", 34, 2.2)),
+      logoAvatar(),
       el("div", { class: "card bubble-say", text: t().greeting(name) }),
     ]),
     el("div", {}, [el("h1", { text: t().title(subjectName()) }), el("p", { class: "lead", text: t().lead })]),
@@ -978,7 +982,7 @@ function renderAuth() {
   });
   fill(box,
     el("div", { class: "intro" }, [
-      el("div", { class: "avatar", "aria-hidden": "true" }, icon("explication", 34, 2.2)),
+      logoAvatar(),
       el("div", { class: "card bubble-say", text: t().greeting(config.app_name || "Atelia") }),
     ]),
     el("p", { class: "lead muted", text: t().authLead }),

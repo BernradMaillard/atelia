@@ -107,3 +107,15 @@ def test_service_worker_cache_lookups_ignore_vary():
     shared = "const MATCH = { ignoreVary: true }" in sw_text
     for args in lookups:
         assert "ignoreVary: true" in args or (shared and "MATCH" in args), args
+
+
+def test_every_icon_used_by_the_page_or_manifest_exists_and_works_offline():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    manifest = json.loads((WEB / "manifest.webmanifest").read_text(encoding="utf-8"))
+    app_js = (WEB / "app.js").read_text(encoding="utf-8")
+    sw_text = (WEB / "sw.js").read_text(encoding="utf-8")
+    used = set(re.findall(r"/web/icons/[\w.-]+", html + app_js)) | {i["src"] for i in manifest["icons"]}
+    assert used
+    for path in used:
+        assert (ROOT / path.lstrip("/")).exists(), path
+        assert f'"{path}"' in sw_text, f"{path} absent du précache"
