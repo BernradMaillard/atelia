@@ -7,3 +7,7 @@ index/
 .pytest_cache/
 
 *.db
+
+# résultats d'essais locaux (non publiés) et dépendances JS éventuelles
+eval/results/local_*
+node_modules/

@@ -21,7 +21,11 @@ def load_retriever(index_path: Path | None = None) -> tuple[Retriever, str]:
     for path in candidates:
         if path and Path(path).exists():
             chapters = Path(path).parent / "chapters.json"
-            return Retriever(Path(path), chapters_path=chapters if chapters.exists() else None), f"index:{path}"
+            try:
+                label = Path(path).resolve().relative_to(ROOT).as_posix()
+            except ValueError:
+                label = str(path)
+            return Retriever(Path(path), chapters_path=chapters if chapters.exists() else None), f"index:{label}"
     tmp = Path(tempfile.mkdtemp()) / "chunks.json"
     build_index(ROOT / "tests" / "fixtures", tmp)
     return Retriever(tmp), "fixtures:tests/fixtures (pas l'index réel : lancer d'abord python -m rag.ingest)"

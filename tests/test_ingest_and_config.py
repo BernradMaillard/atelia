@@ -273,3 +273,70 @@ def test_chunk_text_does_not_slice_markdown_table_in_overlap():
     assert "| K-40 | 1.25e9 y |" in chunks_long[0]
     assert "|" not in chunks_long[1]
     assert chunks_long[1].startswith("Radioactive nuclei")
+
+
+def test_read_pdf_releases_each_page_to_keep_memory_low(monkeypatch, tmp_path):
+    """pdfplumber garde chaque page analysée en mémoire : sans page.close(), le manuel S6 monte à ≈ 1,5 Go
+    (mesuré), ce qui fait tomber un serveur gratuit de 512 Mo pendant /admin/ingest."""
+    import pdfplumber
+
+    from rag.ingest import read_pdf
+
+    closed = []
+
+    class FakePage:
+        def __init__(self, n):
+            self.n = n
+
+        def extract_text(self):
+            return f"Page {self.n} explains the half-life of radioactive nuclei in detail."
+
+        def extract_tables(self):
+            return []
+
+        def close(self):
+            closed.append(self.n)
+
+    class FakePdf:
+        pages = [FakePage(1), FakePage(2), FakePage(3)]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(pdfplumber, "open", lambda path: FakePdf())
+    pdf_path = tmp_path / "book.pdf"
+    pdf_path.write_bytes(b"%PDF-1.4 fake")
+    pages = read_pdf(pdf_path)
+    assert [n for n, _ in pages] == [1, 2, 3]
+    assert closed == [1, 2, 3]
+
+
+def test_read_pdf_frees_pdfminer_cycles_after_each_file(monkeypatch, tmp_path):
+    """Les objets pdfminer forment des cycles : sans ramasse-miettes après chaque PDF, l'indexation des 29 PDF
+    monte à ≈ 536 Mo (mesuré) au lieu de ≈ 170 Mo, au-dessus des 512 Mo d'un serveur gratuit."""
+    import gc
+
+    import pdfplumber
+
+    from rag.ingest import read_pdf
+
+    calls = []
+    monkeypatch.setattr(gc, "collect", lambda *a, **k: calls.append(1) or 0)
+
+    class FakePdf:
+        pages = []
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(pdfplumber, "open", lambda path: FakePdf())
+    pdf_path = tmp_path / "empty.pdf"
+    pdf_path.write_bytes(b"%PDF-1.4 fake")
+    read_pdf(pdf_path)
+    assert calls, "read_pdf doit libérer la mémoire à la fin de chaque fichier"

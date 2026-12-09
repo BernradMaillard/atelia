@@ -10,6 +10,7 @@ Formats lus : .pdf (avec texte), .docx, .txt, .md
 from __future__ import annotations
 
 import csv
+import gc
 import hashlib
 import json
 import re
@@ -151,7 +152,18 @@ def _extract_fallback_page_text(path: Path, page_index: int, state: dict) -> str
 
 
 def read_pdf(path: Path) -> list[tuple[int | None, str]]:
-    """Lit un PDF page par page via pdfplumber (tableaux + texte) avec repli PyMuPDF/pypdf."""
+    """Lit un PDF page par page via pdfplumber (tableaux + texte) avec repli PyMuPDF/pypdf.
+
+    Les objets de pdfminer forment des cycles de références : on les libère à la fin de chaque fichier, sinon
+    l'indexation des 29 PDF monte à ≈ 536 Mo au lieu de ≈ 170 Mo (mesuré), trop pour un serveur de 512 Mo."""
+    try:
+        return _read_pdf_pages(path)
+    finally:
+        gc.collect()
+
+
+def _read_pdf_pages(path: Path) -> list[tuple[int | None, str]]:
+    """Lecture effective d'un PDF (voir read_pdf)."""
     fallback_state: dict = {}
     try:
         import pdfplumber
@@ -159,16 +171,23 @@ def read_pdf(path: Path) -> list[tuple[int | None, str]]:
         with pdfplumber.open(str(path)) as pdf:
             for number, page in enumerate(pdf.pages, start=1):
                 try:
-                    text = page.extract_text() or ""
-                except Exception:
-                    text = ""
-                if not clean_text(text).strip():
-                    text = _extract_fallback_page_text(path, number - 1, fallback_state)
-                tables = _extract_tables_from_page(page)
-                if tables:
-                    table_block = "\n\n".join(tables)
-                    text = f"{text.rstrip()}\n\n{table_block}" if text.strip() else table_block
-                plumber_pages.append((number, text))
+                    try:
+                        text = page.extract_text() or ""
+                    except Exception:
+                        text = ""
+                    if not clean_text(text).strip():
+                        text = _extract_fallback_page_text(path, number - 1, fallback_state)
+                    tables = _extract_tables_from_page(page)
+                    if tables:
+                        table_block = "\n\n".join(tables)
+                        text = f"{text.rstrip()}\n\n{table_block}" if text.strip() else table_block
+                    plumber_pages.append((number, text))
+                finally:
+                    # pdfplumber garde chaque page analysée en cache : sans close(), le manuel S6 seul monte à ≈ 1,5 Go
+                    # (mesuré) ; avec close(), ≈ 60 Mo. Indispensable pour /admin/ingest sur un serveur de 512 Mo.
+                    close = getattr(page, "close", None)
+                    if callable(close):
+                        close()
         return plumber_pages
     except Exception:
         pass
