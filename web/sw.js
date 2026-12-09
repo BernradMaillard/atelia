@@ -4,7 +4,7 @@
 // - Petit modèle Qwen2.5 (optionnel) : la bibliothèque Transformers.js est gardée ici après le premier
 //   téléchargement ; les fichiers du modèle sont gardés par Transformers.js dans le cache du navigateur.
 // Changer SW_VERSION à chaque mise à jour des fichiers de /web pour que les téléphones la reçoivent.
-const SW_VERSION = "atelia-v5-2026-12-09";
+const SW_VERSION = "atelia-v6-2026-12-09";
 // Le serveur répond « Vary: Origin, Accept-Encoding » : les modules JS et les polices arrivent avec un en-tête
 // Origin que le précache n'avait pas. Les fichiers sont statiques, donc on ignore Vary pour les retrouver hors-ligne.
 const MATCH = { ignoreVary: true };
@@ -97,7 +97,12 @@ self.addEventListener("fetch", (event) => {
   if (isAiLibrary(url)) { event.respondWith(cacheFirst(request, AI_LIB)); return; }
   if (url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate") { event.respondWith(networkFirst(request, "/")); return; }
+  // Seule la page de l'application (« / ») est gardée pour le hors-ligne. Les autres pages du serveur
+  // (/docs, /api…) passent par le réseau sans toucher au cache, sinon elles remplaceraient l'application.
+  if (request.mode === "navigate") {
+    if (url.pathname === "/") event.respondWith(networkFirst(request, "/"));
+    return;
+  }
   if (url.pathname === "/web/config") { event.respondWith(networkFirst(request)); return; }
   if (url.pathname.startsWith("/web/") || url.pathname === "/manifest.webmanifest") {
     event.respondWith(staleWhileRevalidate(request));

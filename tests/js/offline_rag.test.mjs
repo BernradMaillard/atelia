@@ -98,3 +98,12 @@ test("answerFromPack répond sans réseau avec citations [n], fiche et glossaire
   assert.equal(none.found, false);
   assert.deepEqual(none.sources, []);
 });
+
+test("answerFromPack ne montre pas une fiche qui ne partage qu'un mot avec la question", () => {
+  const p = JSON.parse(JSON.stringify(pack));
+  p.chapters[0].flashcards = [{ q_en: "What are the key points of radioactive decay?", a_en: "UNRELATED CARD", page: 80 }];
+  const res = answerFromPack(p, "What is the half-life of a radioactive isotope?", { lang: "en" });
+  assert.equal(res.found, true);
+  assert.equal(res.flashcard, null);
+  assert.doesNotMatch(res.text, /UNRELATED CARD/);
+});

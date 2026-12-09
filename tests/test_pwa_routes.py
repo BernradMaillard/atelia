@@ -119,3 +119,9 @@ def test_every_icon_used_by_the_page_or_manifest_exists_and_works_offline():
     for path in used:
         assert (ROOT / path.lstrip("/")).exists(), path
         assert f'"{path}"' in sw_text, f"{path} absent du précache"
+
+
+def test_service_worker_only_caches_the_app_page_for_navigations():
+    """Relecture finale : une visite de /docs remplaçait la page « / » gardée pour le hors-ligne (vu dans Chrome)."""
+    sw_text = (WEB / "sw.js").read_text(encoding="utf-8")
+    assert 'if (url.pathname === "/") event.respondWith(networkFirst(request, "/"))' in sw_text

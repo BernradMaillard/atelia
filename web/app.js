@@ -407,8 +407,10 @@ const STRAY = new RegExp("[" + String.fromCharCode(0) + "-" + String.fromCharCod
   + String.fromCharCode(127) + "-" + String.fromCharCode(159) + String.fromCharCode(0xE000) + "-" + String.fromCharCode(0xF8FF) + String.fromCharCode(0xFFFD) + "]", "g");
 const cleanExtract = (text) => String(text).replace(STRAY, " ").replace(/\s+/g, " ").trim();
 
-// replaceChildren sans les éléments absents (null affiche « null » sinon)
-function fill(node, ...children) { node.replaceChildren(...children.filter((c) => c !== null && c !== undefined && c !== false)); }
+// replaceChildren / append sans les éléments absents (sinon le navigateur écrit « null » dans la page)
+const present = (c) => c !== null && c !== undefined && c !== false;
+function fill(node, ...children) { node.replaceChildren(...children.filter(present)); }
+function add(node, ...children) { node.append(...children.filter(present)); }
 
 function toast(text) {
   const node = el("div", { class: "toast", role: "status", text });
@@ -1006,13 +1008,16 @@ function applyReaderPrefs() {
 
 const packUnits = () => new Set((pack?.chapters || []).map((c) => c.unite));
 
+let chaptersFromServer = false; // liste complète (≈ 200 ko compressés) : une seule fois par session
 async function loadChapters() {
+  if (chaptersFromServer && chaptersList) return;
   if (online && !offlineGrace) {
     try {
       const r = await api("/chapters");
       if (r.ok && Array.isArray(r.data.chapters)) {
         chaptersList = r.data.chapters;
         chaptersEngine = new OfflineBM25({ chapters: chaptersList, offline_chunks: [] });
+        chaptersFromServer = true;
         return;
       }
     } catch { /* hors-ligne : on prend le pack */ }
@@ -1328,7 +1333,7 @@ async function renderMe() {
         }
       } }));
   }
-  aiPanel.append(packMeta ? null : el("p", { class: "muted", text: t().needPackFirst }), buttons, meter, modelStatus);
+  add(aiPanel, packMeta ? null : el("p", { class: "muted", text: t().needPackFirst }), buttons, meter, modelStatus);
 
   const display = el("div", { class: "card panel" }, [el("h2", { text: t().display }), readerTools()]);
 
@@ -1426,9 +1431,9 @@ async function renderTeacher() {
         el("thead", {}, el("tr", {}, [el("th", { text: title }), el("th", { text: "n" })])),
         el("tbody", {}, rows.map(([k, v]) => el("tr", {}, [el("td", { text: String(k) }), el("td", { text: String(v) })]))),
       ])) : null;
-      stats.append(table(t().byUnit, (a.by_unit || []).map((x) => [t().unit + " " + x.unite, x.count])));
-      stats.append(table(t().byMode, Object.entries(a.by_mode || {}).map(([k, v]) => [t().modes[k]?.label || k, v])));
-      stats.append(table(t().byLang, Object.entries(a.by_language || {})));
+      add(stats, table(t().byUnit, (a.by_unit || []).map((x) => [t().unit + " " + x.unite, x.count])));
+      add(stats, table(t().byMode, Object.entries(a.by_mode || {}).map(([k, v]) => [t().modes[k]?.label || k, v])));
+      add(stats, table(t().byLang, Object.entries(a.by_language || {})));
     }
   } catch { stats.append(el("p", { class: "muted", text: t().loadFailed })); }
   const exportBtn = (fmt) => el("button", { class: "btn btn-white btn-small", type: "button", text: t().export + " " + fmt.toUpperCase(), onclick: async () => {

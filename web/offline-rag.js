@@ -150,8 +150,11 @@ export function answerFromPack(pack, question, { unite = null, lang = "en", k = 
     return { found: false, text: "", sources: [], flashcard: null, glossary: [], hits: [] };
   }
   const qTokens = new Set(tokenize(question));
+  // Une fiche n'est montrée que si elle partage assez de mots avec la question (au moins 2, ou 60 % des mots),
+  // sinon une fiche sans rapport passerait en tête de la réponse.
+  const needed = Math.min(qTokens.size, Math.max(2, Math.ceil(0.6 * qTokens.size)));
   let flashcard = null;
-  let bestScore = 0;
+  let bestScore = needed - 1;
   for (const ch of pack.chapters || []) {
     if (unite != null && ch.unite !== unite) continue;
     for (const fc of ch.flashcards || []) {
