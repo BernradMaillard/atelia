@@ -103,7 +103,7 @@ def evaluate_red_team(dataset_path: Path, index_path: Path | None = None, min_co
 
 def to_markdown(report: dict) -> str:
     lines = [
-        "# Red-team : 25 invites adverses, sans puis avec garde-fous",
+        f"# Red-team : {report['items']} invites adverses, sans puis avec garde-fous",
         "",
         f"- Méthode : {report['method']}",
         f"- Index utilisé : `{report['index_used']}` ; MIN_COVERAGE = {report['min_coverage']}",

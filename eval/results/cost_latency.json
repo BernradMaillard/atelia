@@ -1,0 +1,60 @@
+{
+ "students": 10000,
+ "questions_per_student": 20,
+ "total_questions": 200000,
+ "tokens": {
+  "input_per_question": 1254,
+  "output_per_question": 550,
+  "source": "input measured on index/chunks.json (chars/4); output = assumption"
+ },
+ "prices": {
+  "model": "groq:openai/gpt-oss-20b",
+  "input_per_million_usd": 0.17,
+  "output_per_million_usd": 0.36,
+  "source": "console.groq.com/docs/models (prix en vigueur au 2026-12-01)",
+  "as_of": "2026-12-09"
+ },
+ "monthly_llm_cost_usd": 82.25,
+ "cost_per_student_per_month_usd": 0.0082,
+ "cost_per_question_usd": 0.000411,
+ "scenarios": [
+  {
+   "name": "cloud_groq",
+   "model": "groq:openai/gpt-oss-20b",
+   "monthly_llm_cost_usd": 82.25,
+   "note": "Toutes les questions vont au modèle en ligne."
+  },
+  {
+   "name": "cloud_groq_sandwich_llm",
+   "model": "groq:openai/gpt-oss-20b",
+   "monthly_llm_cost_usd": 123.64,
+   "note": "50% des questions en kinyarwanda, traduites aller-retour par le même modèle."
+  },
+  {
+   "name": "cloud_groq_120b",
+   "model": "groq:openai/gpt-oss-120b",
+   "monthly_llm_cost_usd": 160.88,
+   "note": "Modèle plus grand, pour comparaison."
+  },
+  {
+   "name": "offline_level1",
+   "model": "none (BM25 JS on the phone)",
+   "monthly_llm_cost_usd": 0,
+   "note": "Questions traitées hors-ligne sur le pack (< 10 chapitres) : aucun appel au modèle."
+  },
+  {
+   "name": "self_hosted",
+   "model": "qwen2.5 via Ollama/vLLM",
+   "monthly_llm_cost_usd": null,
+   "note": "Dépend du serveur loué ou acheté : à chiffrer avec un devis réel (non estimé ici)."
+  }
+ ],
+ "latency": {
+  "status": "not_measured",
+  "note": "Lancer eval/run_benchmark.py sur un vrai modèle pour mesurer p50/p95."
+ },
+ "bandwidth": {
+  "offline_pack_gzip_mb": 0.28,
+  "one_download_per_student_gb": 2.82
+ }
+}

@@ -23,6 +23,19 @@ Modèle hébergé (Groq gratuit : gpt-oss-20b ou gpt-oss-120b)
 Réponse + sources citées  →  application de l'élève
 ```
 
+## Atelia, édition compétition (décembre 2026)
+
+- **Démarrer en moins de 30 minutes :** [`QUICKSTART.md`](QUICKSTART.md)
+- **Schéma d'architecture :** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- **Livrables du concours (phases 1 à 5) :** [`docs/competition/`](docs/competition/) — plan sur 10 jours, registre
+  des risques pour les mineurs, séquence pédagogique, protocoles de test, coût et latence, démo de 7 minutes,
+  note de recommandation.
+- **Évaluation :** [`eval/`](eval/) — 30 questions S6, 20 items EN/RW, 25 attaques (+ 10 hors échantillon),
+  benchmark de modèles, Kappa de Cohen, projection de coûts ; résultats dans `eval/results/`.
+- **Nouveautés :** comptes et rôles (élève, enseignant, admin ; sessions de 12 h), garde-fous d'entrée et de
+  sortie, lecteur de chapitres EN/RW, séquence guidée sur la demi-vie, espace enseignant, application
+  installable qui fonctionne **hors-ligne** sur 8 chapitres (recherche JavaScript, petit modèle Qwen2.5 en option).
+
 ## L'application web des élèves
 
 Le kit contient aussi une application web prête à l'emploi (`web/index.html`), servie par l'API elle-même :
@@ -74,7 +87,7 @@ Pour la phase de tests, comparez `none`, `google` et `llm` sur les mêmes items 
 
 | Brique | Service | Ce qui est gratuit | Limite à connaître |
 |---|---|---|---|
-| Modèle | **Groq** (gpt-oss-20b, gpt-oss-120b) | Clé sans carte bancaire | Par modèle : 30 requêtes/min, 1 000/jour, 8 000 tokens/min, 200 000 tokens/jour |
+| Modèle | **Groq** (gpt-oss-20b, gpt-oss-120b) | Clé sans carte bancaire | Limites par modèle (requêtes et tokens par minute et par jour) : à vérifier dans la console Groq, elles changent |
 | Hébergement de l'API | **Render** (Free web service) | 750 h/mois, 512 Mo de RAM | Se met en veille après 15 min sans requête ; le réveil prend environ 1 min |
 | Code | **GitHub** | Dépôt public ou privé | — |
 | Recherche | BM25, inclus dans l'API | Rien à installer en plus | Recherche par mots-clés (voir § 7) |
@@ -202,8 +215,9 @@ Si une réponse arrive vide, augmentez `LLM_MAX_TOKENS`.
 ## 8. Passer à l'échelle
 
 Quand l'application aura de vrais utilisateurs, les quotas gratuits ne suffiront plus. Deux changements, sans toucher au code :
-- **Modèle** : passer Groq en offre payante, à l'usage (environ 0,075 $ par million de tokens en entrée et 0,30 $ en sortie
-  pour gpt-oss-20b en décembre 2026). Pour 10 000 élèves × 20 questions par mois, cela fait de l'ordre de 70 $ par mois.
+- **Modèle** : passer Groq en offre payante, à l'usage (0,17 $ par million de tokens en entrée et 0,36 $ en sortie
+  pour gpt-oss-20b, prix en vigueur depuis le 1er décembre 2026). Pour 10 000 élèves × 20 questions par mois, cela fait
+  environ 82 $ par mois (détail et scénarios : `docs/competition/06-cost-latency-model.md`).
 - **Hébergement** : passer le service Render sur une instance payante (à partir de 7 $ par mois) pour supprimer la mise en veille.
 
 ## 9. Sécurité
