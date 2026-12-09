@@ -19,7 +19,9 @@ from typing import Any, List, Literal, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from rag import guardrails, llm, prompts, translate
@@ -237,6 +239,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
         allow_headers=["*"],
     )
+    # Réseaux mobiles lents : le pack hors-ligne (≈ 1 Mo de JSON) et les fichiers de l'application voyagent compressés.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     def log_audit(
         event_type: str,
@@ -1133,6 +1137,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/ask", response_model=AskResponse, tags=["api"])
     def ask(req: AskRequest, caller: dict[str, Any] | None = Depends(check_api_or_jwt)) -> AskResponse:
         return answer(req, public=False, user=caller)
+
+    # ---------- PWA : service worker, manifeste et fichiers de l'application (hors-ligne) ----------
+
+    @app.get("/sw.js", include_in_schema=False, response_model=None)
+    def service_worker():
+        # Servi à la racine pour contrôler tout le site ; jamais mis en cache HTTP, pour que les mises à jour arrivent.
+        return FileResponse(
+            WEB_DIR / "sw.js",
+            media_type="application/javascript; charset=utf-8",
+            headers={"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"},
+        )
+
+    @app.get("/manifest.webmanifest", include_in_schema=False, response_model=None)
+    def web_manifest():
+        return FileResponse(WEB_DIR / "manifest.webmanifest", media_type="application/manifest+json")
+
+    # Fichiers statiques sous /web (déclaré après /web/config et /web/ask, qui restent prioritaires).
+    app.mount("/web", StaticFiles(directory=WEB_DIR, check_dir=False), name="web")
 
     return app
 
