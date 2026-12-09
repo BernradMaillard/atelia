@@ -487,6 +487,27 @@ def test_pretranslate_block_splits_oversize_single_paragraph_within_limit(tmp_pa
     assert len(out_unbroken) == len(unbroken)
 
 
+def test_pretranslate_block_splits_mixed_oversize_token_without_recursion_error(monkeypatch):
+    from rag.config import Settings, get_settings
+    from scripts.pretranslate_offline import MAX_BLOCK_CHARS, _translate_block
+
+    seen_batches: list[str] = []
+
+    def fake_translate(text: str, source: str, target: str, settings: Settings) -> str:
+        seen_batches.append(text)
+        return text.upper()
+
+    monkeypatch.setattr("scripts.pretranslate_offline.translate.translate", fake_translate)
+    base = get_settings()
+    llm_settings = Settings(**{**base.__dict__, "translator": "llm"})
+
+    mixed = "prefix " + ("x" * (MAX_BLOCK_CHARS + 100)) + " suffix"
+    out = _translate_block(mixed, llm_settings)
+    assert len(seen_batches) >= 2
+    assert all(len(b) <= MAX_BLOCK_CHARS for b in seen_batches)
+    assert out == mixed.upper()
+
+
 def test_glossaire_csv_schema_and_validation_notes():
     glossary_path = ROOT / "glossaire.csv"
     lines = [

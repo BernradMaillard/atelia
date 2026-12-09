@@ -57,6 +57,8 @@ def _split_batches(text: str, max_chars: int = MAX_BLOCK_CHARS, level: int = 0) 
         return []
     if len(cleaned) <= max_chars:
         return [(cleaned, "")]
+    if level >= 4:
+        return [(cleaned[i:i + max_chars], "") for i in range(0, len(cleaned), max_chars)]
 
     if level == 0:
         parts, joiner = [p.strip() for p in cleaned.split("\n\n") if p.strip()], "\n\n"
@@ -70,9 +72,8 @@ def _split_batches(text: str, max_chars: int = MAX_BLOCK_CHARS, level: int = 0) 
     if len(parts) <= 1 and level < 3:
         return _split_batches(cleaned, max_chars, level + 1)
 
-    if len(parts) <= 1 and level == 3:
-        slices = [cleaned[i:i + max_chars] for i in range(0, len(cleaned), max_chars)]
-        return [(chunk, "") for chunk in slices]
+    if len(parts) <= 1:
+        return [(cleaned[i:i + max_chars], "") for i in range(0, len(cleaned), max_chars)]
 
     units: list[tuple[str, str]] = []
     for idx, part in enumerate(parts):
