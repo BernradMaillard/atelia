@@ -403,6 +403,90 @@ def test_pretranslate_offline_mock_resumable_and_clamped(tmp_path, monkeypatch):
     assert calls["count"] == first_calls
 
 
+def test_pretranslate_offline_rejects_missing_or_invalid_input_without_wiping_output(tmp_path):
+    from scripts.pretranslate_offline import main as pretranslate_main
+
+    glossary_p = tmp_path / "glossaire.csv"
+    glossary_p.write_text("en,rw,note\n", encoding="utf-8")
+    out_rw = tmp_path / "offline_rw.json"
+    sentinel = json.dumps({"needs_native_review": True, "chapters": {"1": {"summary_rw": "Keep me"}}})
+    out_rw.write_text(sentinel, encoding="utf-8")
+
+    missing_input = tmp_path / "does_not_exist.json"
+    rc_missing = pretranslate_main([
+        "--input", str(missing_input),
+        "--output", str(out_rw),
+        "--glossary", str(glossary_p),
+        "--provider", "mock",
+    ])
+    assert rc_missing != 0
+    assert out_rw.read_text(encoding="utf-8") == sentinel
+
+    bad_json_input = tmp_path / "bad.json"
+    bad_json_input.write_text("{not valid json", encoding="utf-8")
+    rc_bad_json = pretranslate_main([
+        "--input", str(bad_json_input),
+        "--output", str(out_rw),
+        "--glossary", str(glossary_p),
+        "--provider", "mock",
+    ])
+    assert rc_bad_json != 0
+    assert out_rw.read_text(encoding="utf-8") == sentinel
+
+    bad_schema_input = tmp_path / "wrong_schema.json"
+    bad_schema_input.write_text(json.dumps({"chapters": "not-a-list"}), encoding="utf-8")
+    rc_bad_schema = pretranslate_main([
+        "--input", str(bad_schema_input),
+        "--output", str(out_rw),
+        "--glossary", str(glossary_p),
+        "--provider", "mock",
+    ])
+    assert rc_bad_schema != 0
+    assert out_rw.read_text(encoding="utf-8") == sentinel
+
+
+def test_pretranslate_block_splits_oversize_single_paragraph_within_limit(tmp_path, monkeypatch):
+    from rag.config import Settings, get_settings
+    from scripts.pretranslate_offline import MAX_BLOCK_CHARS, _translate_block
+
+    seen_batches: list[str] = []
+
+    def fake_translate(text: str, source: str, target: str, settings: Settings) -> str:
+        seen_batches.append(text)
+        return text.upper()
+
+    monkeypatch.setattr("scripts.pretranslate_offline.translate.translate", fake_translate)
+    base = get_settings()
+    llm_settings = Settings(**{**base.__dict__, "translator": "llm"})
+
+    # 1. Single paragraph with single '\n' newlines (no '\n\n') exceeding MAX_BLOCK_CHARS
+    newline_para = "\n".join(f"Line {i}: physics wave behavior in elastic medium." for i in range(120))
+    assert "\n\n" not in newline_para and len(newline_para) > MAX_BLOCK_CHARS
+    seen_batches.clear()
+    out_lines = _translate_block(newline_para, llm_settings)
+    assert len(seen_batches) >= 2
+    assert all(len(b) <= MAX_BLOCK_CHARS for b in seen_batches)
+    assert "\n" in out_lines
+
+    # 2. Single line > MAX_BLOCK_CHARS with sentence punctuation (no '\n' at all)
+    single_line_sentences = " ".join(
+        f"Sentence {i} explains radioactive decay and constant half-life." for i in range(90)
+    )
+    assert "\n" not in single_line_sentences and len(single_line_sentences) > MAX_BLOCK_CHARS
+    seen_batches.clear()
+    _translate_block(single_line_sentences, llm_settings)
+    assert len(seen_batches) >= 2
+    assert all(len(b) <= MAX_BLOCK_CHARS for b in seen_batches)
+
+    # 3. Single unbroken string without spaces or punctuation > MAX_BLOCK_CHARS
+    unbroken = "x" * (MAX_BLOCK_CHARS * 2 + 123)
+    seen_batches.clear()
+    out_unbroken = _translate_block(unbroken, llm_settings)
+    assert len(seen_batches) == 3
+    assert all(len(b) <= MAX_BLOCK_CHARS for b in seen_batches)
+    assert len(out_unbroken) == len(unbroken)
+
+
 def test_glossaire_csv_schema_and_validation_notes():
     glossary_path = ROOT / "glossaire.csv"
     lines = [

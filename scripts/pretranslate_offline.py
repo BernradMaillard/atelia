@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -24,32 +25,83 @@ from rag.ingest import text_sha256  # noqa: E402
 MAX_BLOCK_CHARS = 2500
 
 
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
+
+
 def _clamp_chapters(value: int) -> int:
     return min(max(1, int(value)), 9)
 
 
+def _pack_units(units: list[tuple[str, str]], max_chars: int) -> list[tuple[str, str]]:
+    """Regroupe des unités contiguës tant que leur concaténation reste <= max_chars."""
+    if not units:
+        return []
+    packed: list[tuple[str, str]] = []
+    cur_text, cur_sep = units[0]
+    for nxt_text, nxt_sep in units[1:]:
+        candidate_len = len(cur_text) + len(cur_sep) + len(nxt_text)
+        if candidate_len <= max_chars and (cur_sep or len(cur_text) < max_chars):
+            cur_text = f"{cur_text}{cur_sep}{nxt_text}"
+            cur_sep = nxt_sep
+        else:
+            packed.append((cur_text, cur_sep))
+            cur_text, cur_sep = nxt_text, nxt_sep
+    packed.append((cur_text, cur_sep))
+    return packed
+
+
+def _split_batches(text: str, max_chars: int = MAX_BLOCK_CHARS, level: int = 0) -> list[tuple[str, str]]:
+    """Découpe un texte en lots <= max_chars : paragraphes, lignes, phrases, mots, puis tranche fixe."""
+    cleaned = text.strip()
+    if not cleaned:
+        return []
+    if len(cleaned) <= max_chars:
+        return [(cleaned, "")]
+
+    if level == 0:
+        parts, joiner = [p.strip() for p in cleaned.split("\n\n") if p.strip()], "\n\n"
+    elif level == 1:
+        parts, joiner = [p.strip() for p in cleaned.split("\n") if p.strip()], "\n"
+    elif level == 2:
+        parts, joiner = [p.strip() for p in _SENTENCE_SPLIT_RE.split(cleaned) if p.strip()], " "
+    else:
+        parts, joiner = [p.strip() for p in cleaned.split() if p.strip()], " "
+
+    if len(parts) <= 1 and level < 3:
+        return _split_batches(cleaned, max_chars, level + 1)
+
+    if len(parts) <= 1 and level == 3:
+        slices = [cleaned[i:i + max_chars] for i in range(0, len(cleaned), max_chars)]
+        return [(chunk, "") for chunk in slices]
+
+    units: list[tuple[str, str]] = []
+    for idx, part in enumerate(parts):
+        sep = joiner if idx < len(parts) - 1 else ""
+        if len(part) <= max_chars:
+            units.append((part, sep))
+        else:
+            sub = _split_batches(part, max_chars, level + 1)
+            if sub:
+                sub[-1] = (sub[-1][0], sep)
+                units.extend(sub)
+    return _pack_units(units, max_chars)
+
+
 def _translate_block(text: str, tr_settings: Settings) -> str:
-    """Traduit un texte en découpant par paragraphes si nécessaire pour rester sous la limite de jetons."""
+    """Traduit un texte en découpant tout bloc > MAX_BLOCK_CHARS pour rester sous la limite de jetons."""
     cleaned = (text or "").strip()
     if not cleaned:
         return ""
-    if tr_settings.translator == "mock" or len(cleaned) <= MAX_BLOCK_CHARS:
+    if len(cleaned) <= MAX_BLOCK_CHARS:
         return translate.translate(cleaned, "en", "rw", tr_settings)
 
-    batches: list[str] = []
-    current = ""
-    for para in cleaned.split("\n\n"):
-        para = para.strip()
-        if not para:
-            continue
-        if current and len(current) + len(para) + 2 > MAX_BLOCK_CHARS:
-            batches.append(current)
-            current = para
-        else:
-            current = f"{current}\n\n{para}" if current else para
-    if current:
-        batches.append(current)
-    return "\n\n".join(translate.translate(batch, "en", "rw", tr_settings) for batch in batches)
+    batches = _split_batches(cleaned, MAX_BLOCK_CHARS)
+    out: list[str] = []
+    for batch, sep in batches:
+        out.append(translate.translate(batch, "en", "rw", tr_settings))
+        if sep:
+            out.append(sep)
+    return "".join(out)
 
 
 def _resolve_translation(
@@ -67,6 +119,19 @@ def _resolve_translation(
     if not force and cached_hash == src_hash and isinstance(cached_text, str) and cached_text.strip():
         return src_hash, cached_text
     return src_hash, translate_fn(source_text)
+
+
+def _load_input_chapters(path: Path) -> list[dict]:
+    """Valide l'existence et le schéma JSON du fichier d'entrée avant de modifier la sortie."""
+    if not path.exists() or not path.is_file():
+        raise FileNotFoundError(f"Fichier d'entrée introuvable : {path}")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"JSON invalide dans {path} : {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("chapters"), list):
+        raise ValueError(f"Schéma invalide dans {path} : objet JSON contenant une liste 'chapters' attendu.")
+    return data["chapters"]
 
 
 def _load_json(path: Path) -> dict:
@@ -99,8 +164,7 @@ def pretranslate_chapters(
     tr_settings = replace(base_settings, translator=provider, glossary_path=Path(glossary_path))
     clamped = _clamp_chapters(max_chapters)
 
-    source_data = _load_json(Path(input_path))
-    chapters = (source_data.get("chapters") or [])[:clamped]
+    chapters = _load_input_chapters(Path(input_path))[:clamped]
     existing_data = {} if force else _load_json(Path(output_path))
     existing_chapters = existing_data.get("chapters") or {}
 
@@ -263,6 +327,9 @@ def main(argv: list[str] | None = None) -> int:
             force=args.force,
             settings=settings,
         )
+    except (FileNotFoundError, ValueError, OSError) as exc:
+        print(f"Erreur d'entrée : {exc}", file=sys.stderr)
+        return 1
     except translate.TranslationError as exc:
         print(f"Traduction interrompue (progrès sauvegardé dans {output_path}) : {exc}", file=sys.stderr)
         return 1
