@@ -310,6 +310,76 @@ def test_database_schema_threads_and_postgres_lazy_adapter(tmp_path, monkeypatch
     assert "VALUES (%s, %s, %s, %s, %s, %s) RETURNING id" in last_sql
     assert last_params[1] == "none?"
 
+    pg_db.fetchall(
+        "SELECT id, username FROM users WHERE username LIKE '%demo%' AND role = ?",
+        ("student",),
+    )
+    like_sql, like_params = recorded[-1]
+    assert "LIKE '%%demo%%' AND role = %s" in like_sql
+    assert like_params == ("student",)
+
+    pg_db.fetchall("SELECT id FROM users WHERE username LIKE '%demo%'")
+    like_no_param_sql, like_no_param_params = recorded[-1]
+    assert "LIKE '%%demo%%'" in like_no_param_sql
+    assert like_no_param_params == ()
+
+
+def test_update_user_role_is_transactional_and_atomic_on_token_version(tmp_path, monkeypatch):
+    db = Database(tmp_path / "atomic.db")
+    db.init_schema()
+    auth = AuthService(db, jwt_secret=SECRET, expires_hours=12)
+    user = auth.create_user_admin("atomic_teacher", "Teach#2026", role="teacher")
+
+    tx_entered = {"count": 0}
+    real_transaction = db.transaction
+
+    def spy_transaction():
+        tx_entered["count"] += 1
+        return real_transaction()
+
+    monkeypatch.setattr(db, "transaction", spy_transaction)
+
+    # Simulate an interleaved logout incrementing token_version right after initial SELECT
+    real_fetchone = db.fetchone
+    injected = {"done": False}
+
+    def interleaved_fetchone(sql, params=()):
+        row = real_fetchone(sql, params)
+        if not injected["done"] and "FROM users WHERE id = ?" in sql:
+            injected["done"] = True
+            db.execute("UPDATE users SET token_version = token_version + 1 WHERE id = ?", (user["id"],))
+        return row
+
+    monkeypatch.setattr(db, "fetchone", interleaved_fetchone)
+
+    updated = auth.update_user_role(user["id"], role="admin")
+    assert tx_entered["count"] >= 1
+    assert updated["role"] == "admin"
+    assert updated["token_version"] == 3
+
+
+def test_login_and_verify_password_reject_overlong_password_without_scrypt(tmp_path, monkeypatch):
+    db = Database(tmp_path / "dos.db")
+    db.init_schema()
+    auth = AuthService(db, jwt_secret=SECRET, expires_hours=12)
+    auth.register_student("longpw_u", "Phys#2026")
+    stored = db.fetchone("SELECT password_hash FROM users WHERE username = ?", ("longpw_u",))["password_hash"]
+
+    def fail_if_called(*_args, **_kwargs):
+        raise AssertionError("hashlib.scrypt must not be called for passwords > 256 chars")
+
+    monkeypatch.setattr(hashlib, "scrypt", fail_if_called)
+
+    with pytest.raises(AuthError) as exc:
+        auth.login("longpw_u", "A" * 257, client_ip="127.0.0.1")
+    assert exc.value.status_code == 401
+
+    with pytest.raises(AuthError) as unknown_exc:
+        auth.login("unknown_user", "B" * 257, client_ip="127.0.0.1")
+    assert unknown_exc.value.status_code == 401
+
+    assert verify_password("A" * 257, stored) is False
+
 
 def test_seed_demo_users_requires_env_and_is_idempotent(tmp_path, monkeypatch):
     from scripts import seed_demo_users

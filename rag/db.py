@@ -30,7 +30,7 @@ def _import_psycopg():
 
 
 def _translate_placeholders(sql: str) -> str:
-    """Convert SQLite '?' placeholders outside quotes/comments into PostgreSQL '%s'."""
+    """Convert SQLite '?' placeholders outside quotes/comments into '%s' and escape literal '%' as '%%'."""
     out: list[str] = []
     i = 0
     n = len(sql)
@@ -42,16 +42,17 @@ def _translate_placeholders(sql: str) -> str:
     while i < n:
         ch = sql[i]
         nxt = sql[i + 1] if i + 1 < n else ""
+        escaped_ch = "%%" if ch == "%" else ch
 
         if in_line_comment:
-            out.append(ch)
+            out.append(escaped_ch)
             if ch == "\n":
                 in_line_comment = False
             i += 1
             continue
 
         if in_block_comment:
-            out.append(ch)
+            out.append(escaped_ch)
             if ch == "*" and nxt == "/":
                 out.append(nxt)
                 in_block_comment = False
@@ -61,7 +62,7 @@ def _translate_placeholders(sql: str) -> str:
             continue
 
         if in_single:
-            out.append(ch)
+            out.append(escaped_ch)
             if ch == "'":
                 if nxt == "'":
                     out.append(nxt)
@@ -72,7 +73,7 @@ def _translate_placeholders(sql: str) -> str:
             continue
 
         if in_double:
-            out.append(ch)
+            out.append(escaped_ch)
             if ch == '"':
                 if nxt == '"':
                     out.append(nxt)
@@ -109,7 +110,7 @@ def _translate_placeholders(sql: str) -> str:
         if ch == "?":
             out.append("%s")
         else:
-            out.append(ch)
+            out.append(escaped_ch)
         i += 1
 
     return "".join(out)

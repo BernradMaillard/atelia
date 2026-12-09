@@ -36,6 +36,7 @@ SCRYPT_P = 1
 SCRYPT_SALT_BYTES = 16
 SCRYPT_DKLEN = 32
 SCRYPT_MAXMEM = 64 * 1024 * 1024
+MAX_PASSWORD_LENGTH = 256
 
 MAX_JWT_HOURS = 12
 MAX_FAILED_ATTEMPTS = 5
@@ -111,8 +112,8 @@ def validate_password_strength(password: str) -> str | None:
     """Return an error string if weak, or None when password meets policy (>=8 chars, letter+digit+symbol)."""
     if not isinstance(password, str) or len(password) < 8:
         return "Password must be at least 8 characters long and include a letter, a digit, and a symbol."
-    if len(password) > 256:
-        return "Password must not exceed 256 characters."
+    if len(password) > MAX_PASSWORD_LENGTH:
+        return f"Password must not exceed {MAX_PASSWORD_LENGTH} characters."
     has_letter = any(ch.isalpha() for ch in password)
     has_digit = any(ch.isdigit() for ch in password)
     has_symbol = any(not ch.isalnum() and not ch.isspace() for ch in password)
@@ -123,8 +124,8 @@ def validate_password_strength(password: str) -> str | None:
 
 def hash_password(password: str) -> str:
     """Hash password with stdlib hashlib.scrypt (N=16384, r=8, p=1) and 16-byte random salt."""
-    if not isinstance(password, str) or not password:
-        raise ValueError("Password must be a non-empty string.")
+    if not isinstance(password, str) or not password or len(password) > MAX_PASSWORD_LENGTH:
+        raise ValueError("Password must be a non-empty string up to 256 characters.")
     salt = secrets.token_bytes(SCRYPT_SALT_BYTES)
     derived = hashlib.scrypt(
         password.encode("utf-8"),
@@ -140,7 +141,7 @@ def hash_password(password: str) -> str:
 
 def verify_password(password: str, stored: str) -> bool:
     """Verify password against stored scrypt hash using constant-time hmac.compare_digest."""
-    if not isinstance(password, str) or not isinstance(stored, str):
+    if not isinstance(password, str) or not password or len(password) > MAX_PASSWORD_LENGTH or not isinstance(stored, str):
         return False
     parts = stored.split("$")
     if len(parts) != 6 or parts[0] != "scrypt":
@@ -381,8 +382,10 @@ class AuthService:
     def login(self, username: str, password: str, client_ip: str = "unknown", now_ts: int | None = None) -> dict[str, Any]:
         """Authenticate username + password with 5-attempt/15-min brute-force lockout."""
         uname = username.strip() if isinstance(username, str) else ""
-        if not uname or not isinstance(password, str) or not password:
+        if not uname:
             raise AuthError("Username and password are required.", status_code=400)
+        if not isinstance(password, str) or not password or len(password) > MAX_PASSWORD_LENGTH:
+            raise AuthError("Invalid username or password.", status_code=401)
 
         uname_key = uname.lower()
         ip_key = (client_ip or "unknown").strip() or "unknown"
@@ -481,31 +484,26 @@ class AuthService:
         role: str | None = None,
         is_active: bool | None = None,
     ) -> dict[str, Any]:
-        """Update role and/or active status for a user, revoking prior tokens on privilege/status change."""
-        existing = self.db.fetchone(f"SELECT {_USER_COLUMNS} FROM users WHERE id = ?", (int(user_id),))
-        if existing is None:
-            raise AuthError("User not found.", status_code=404)
+        """Update role and/or active status for a user atomically, revoking prior tokens on privilege/status change."""
+        if role is not None and role not in VALID_ROLES:
+            raise AuthError("Invalid role. Allowed roles: student, teacher, admin.", status_code=400)
 
-        new_role = existing["role"]
-        if role is not None:
-            if role not in VALID_ROLES:
-                raise AuthError("Invalid role. Allowed roles: student, teacher, admin.", status_code=400)
-            new_role = role
+        with self.db.transaction():
+            existing = self.db.fetchone(f"SELECT {_USER_COLUMNS} FROM users WHERE id = ?", (int(user_id),))
+            if existing is None:
+                raise AuthError("User not found.", status_code=404)
 
-        new_active = int(existing["is_active"])
-        if is_active is not None:
-            new_active = 1 if is_active else 0
+            new_role = role if role is not None else existing["role"]
+            new_active = (1 if is_active else 0) if is_active is not None else int(existing["is_active"])
+            bump_increment = 1 if (new_role != existing["role"]) or (new_active == 0 and bool(existing["is_active"])) else 0
 
-        bump_token = (new_role != existing["role"]) or (new_active == 0 and bool(existing["is_active"]))
-        new_version = int(existing["token_version"]) + (1 if bump_token else 0)
-
-        self.db.execute(
-            "UPDATE users SET role = ?, is_active = ?, token_version = ? WHERE id = ?",
-            (new_role, new_active, new_version, int(user_id)),
-        )
-        updated = self.db.fetchone(f"SELECT {_USER_COLUMNS} FROM users WHERE id = ?", (int(user_id),))
-        assert updated is not None
-        return _public_user(updated)
+            self.db.execute(
+                "UPDATE users SET role = ?, is_active = ?, token_version = token_version + ? WHERE id = ?",
+                (new_role, new_active, bump_increment, int(user_id)),
+            )
+            updated = self.db.fetchone(f"SELECT {_USER_COLUMNS} FROM users WHERE id = ?", (int(user_id),))
+            assert updated is not None
+            return _public_user(updated)
 
     def list_users(self) -> list[dict[str, Any]]:
         """List all users without ever exposing password hashes."""
