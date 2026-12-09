@@ -16,13 +16,33 @@ services:
         value: openai/gpt-oss-20b
       - key: LLM_REASONING_EFFORT
         value: low
+      - key: APP_NAME
+        value: Atelia
       - key: MATIERE
-        value: Physique
+        value: Physics
       - key: NIVEAU
-        value: secondaire
+        value: S6
       - key: LANGUE
-        value: français
+        value: anglais
+      - key: LANGUE_DOCUMENTS
+        value: anglais
+      - key: REWRITE_QUERY
+        value: "true"
+      - key: TRANSLATOR
+        value: llm
+      - key: JWT_EXPIRES_HOURS
+        value: "12"
+      - key: AUTH_REQUIRED
+        value: "true"
+      - key: ALLOW_SELF_REGISTER
+        value: "true"
+      - key: OFFLINE_CHAPTER_COUNT
+        value: "8"
       - key: LLM_API_KEY
         sync: false
       - key: APP_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: DATABASE_URL
         sync: false

@@ -16,7 +16,12 @@ def make_client(monkeypatch, tmp_path, **env):
         # petits documents d'exemple, indépendants de ceux que vous mettez dans data/
         "DATA_DIR": str(ROOT / "tests" / "fixtures"),
         "INDEX_PATH": str(tmp_path / "chunks.json"),
+        "DB_PATH": str(tmp_path / "app.db"),
+        "CHAPTERS_PATH": str(tmp_path / "chapters.json"),
+        "OFFLINE_PACK_PATH": str(tmp_path / "offline_pack.json"),
         "APP_API_KEY": "",
+        "AUTH_REQUIRED": "false",
+        "TRANSLATOR": "none",
         "MATIERE": "Physique",
         "NIVEAU": "secondaire",
         "LANGUE": "français",

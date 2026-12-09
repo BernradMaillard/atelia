@@ -21,11 +21,33 @@ STRAY = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 
 def nice_title(raw: str) -> str:
     """« SOUND WAVES . . . » -> « Sound waves »."""
-    text = re.sub(r"(?:\.[^\S\n]*){2,}.*$", "", raw)
+    text = re.sub(r"\(cid:\d+\)", " ", raw)
+    text = re.sub(r"(?:\.[^\S\n]*){2,}.*$", "", text)
     text = re.sub(r"\s+", " ", text).strip(" .:-–")
     if text and text.upper() == text:
         text = text.capitalize()
     return text
+
+
+def _heading_title(text: str, match: re.Match) -> str:
+    """Extrait le titre d'une unité, y compris si le titre est placé sur la ligne suivante."""
+    inline = nice_title(match.group(2))
+    if inline:
+        return inline
+    for line in text[match.end():].splitlines()[:3]:
+        candidate = line.strip()
+        if not candidate:
+            continue
+        if SUB_ENTRY.match(candidate) or HEADING.match(candidate):
+            return ""
+        lower = candidate.lower()
+        if lower.startswith("key unit competence") or len(candidate) > 120 or candidate.endswith("?"):
+            return ""
+        title = nice_title(candidate)
+        if title and not title.isdigit():
+            return title
+        return ""
+    return ""
 
 
 def read_toc(pages: list[tuple[int, str]]) -> dict[int, tuple[str, int]]:
@@ -108,8 +130,9 @@ def detect_units(pages: list[tuple[int | None, str]]) -> dict[int, tuple[int, st
                 before = [st for st in starts if st[1] < n]
                 after = [st for st in starts if st[1] > n]
                 fits = (not before or before[-1][0] < page) and (not after or page < after[0][0])
-                if n not in known and fits and nice_title(m.group(2)):
-                    starts.append((page, n, nice_title(m.group(2))))
+                title = _heading_title(text, m)
+                if n not in known and fits and title:
+                    starts.append((page, n, title))
                     starts.sort()
                     known.add(n)
         if len(starts) >= 2:
@@ -134,7 +157,7 @@ def detect_units(pages: list[tuple[int | None, str]]) -> dict[int, tuple[int, st
         for m in heads:
             n = int(m.group(1))
             if current is None or current[0] < n <= current[0] + 2:
-                title = toc[n][0] if n in toc else nice_title(m.group(2))
+                title = toc[n][0] if n in toc else _heading_title(text, m)
                 current = (n, f"Unit {n}: {title}" if title else f"Unit {n}")
         if current:
             result[page] = current
