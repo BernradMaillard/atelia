@@ -49,7 +49,7 @@
   <section class="view" id="view-tutor" hidden>
     <main class="wrap">
       <div class="tutor-top">
-        <span class="chapter">
+        <span class="chapter" id="chapterPill">
           <label for="chapter" class="sr-only" id="chapterLabel">Chapter</label>
           <select id="chapter"><option value="">Loading your course</option></select>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -75,6 +75,7 @@
     </main>
     <div class="composer">
       <div class="wrap">
+        <p class="composer-note" id="tutorSmallPrint"></p>
         <div class="modes" role="group" aria-label="What do you want the tutor to do?" id="modes"></div>
         <p class="mode-help" id="modeHelp"></p>
         <form class="row" id="form">

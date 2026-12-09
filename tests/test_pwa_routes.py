@@ -125,3 +125,19 @@ def test_service_worker_only_caches_the_app_page_for_navigations():
     """Relecture finale : une visite de /docs remplaçait la page « / » gardée pour le hors-ligne (vu dans Chrome)."""
     sw_text = (WEB / "sw.js").read_text(encoding="utf-8")
     assert 'if (url.pathname === "/") event.respondWith(networkFirst(request, "/"))' in sw_text
+
+
+def test_unit_illustrations_exist_are_lightweight_and_precached():
+    """Chaque unité 1..14 a une image légère (<= 50 ko) issue du manuel et préchargée hors-ligne."""
+    sw_text = (WEB / "sw.js").read_text(encoding="utf-8")
+    app_js = (WEB / "app.js").read_text(encoding="utf-8")
+    styles_css = (WEB / "styles.css").read_text(encoding="utf-8")
+    for unit in range(1, 15):
+        img = WEB / "units" / f"unit-{unit}.jpg"
+        assert img.exists(), f"Image manquante pour l'unité {unit}: {img}"
+        size_kb = img.stat().st_size / 1024
+        assert 5 <= size_kb <= 50, f"{img.name} trop lourde ou vide ({size_kb:.1f} KB)"
+        assert f"/web/units/unit-{unit}.jpg" in sw_text, f"{img.name} absente du précache SW"
+    assert "/web/units/unit-" in app_js
+    assert "unit-grid" in styles_css
+    assert "#EEE9FC" in app_js and "#FCE8E3" in app_js

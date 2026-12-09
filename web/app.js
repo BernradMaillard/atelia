@@ -33,6 +33,7 @@ const TEXT = {
     lead: "Every answer comes from your REB textbooks and NESA past papers, with the page to check.",
     tryThese: "Try one of these",
     smallPrint: (name) => name + " is an AI (artificial intelligence), not a person, and it can make mistakes: check the pages it cites. Do not type personal information such as your name or phone number.",
+    smallPrintShort: (name) => name + " uses AI · Verify textbook pages · Never enter personal info.",
     sourcesTitle: "Check it in your books", page: "page", nationalExam: "National exam",
     yourTurn: "Your turn! Write your answer below and the tutor will check it.",
     thinking: "Looking in your textbooks", waking: "Waking up the tutor. The first question can take up to a minute",
@@ -87,6 +88,18 @@ const TEXT = {
     textSmaller: "Smaller text", textBigger: "Bigger text", contrast: "High contrast",
     askAbout: "Ask the tutor about this",
     chaptersUnavailable: "Chapters are not available. Download the offline pack when you are online.",
+    muraho: (name) => (name ? "Muraho, " + name + "!" : "Muraho!"),
+    continueLabel: "Continue", pickUp: "Pick up where you left off.",
+    recommendedStart: "Recommended unit · Guided path ready.",
+    yourUnits: (n) => "Your " + n + " units",
+    savedCount: (n) => n + " on this phone",
+    unitShort: (n) => "Unit " + n,
+    onlineOnly: "Online",
+    sectionsRead: (done, total) => done + " of " + total + " sections read",
+    openGuidedPath: "Guided path", openTutorUnit: "Ask tutor",
+    underReviewRw: "Kinyarwanda version: under review — shown in English.",
+    photoCredit: "Illustrations: REB Physics Senior 6 Student's Book.",
+    streakCount: (n) => n + (n === 1 ? " day" : " days"),
     // sequence
     sequenceTitle: "Guided path", stepLabel: (n, total) => "Step " + n + " of " + total,
     showGuidance: "Show the guidance", workOnIt: "Work on it with the tutor", markDone: "Mark as done", done: "Done",
@@ -148,6 +161,7 @@ const TEXT = {
     lead: "Buri gisubizo gikomoka mu bitabo bya REB no mu bizamini bya NESA byabanje, kandi kikwereka urupapuro rwo kugenzura.",
     tryThese: "Gerageza kimwe muri ibi",
     smallPrint: (name) => name + " ni AI (ubwenge buhangano), si umuntu, kandi ishobora kwibeshya: genzura impapuro yerekana. Ntukandike amakuru yawe bwite nk'izina cyangwa nimero ya telefoni.",
+    smallPrintShort: (name) => name + " ikoresha AI · Genzura impapuro · Ntukandike amakuru bwite.",
     sourcesTitle: "Bigenzure mu bitabo byawe", page: "urupapuro", nationalExam: "Ikizamini cya Leta",
     yourTurn: "Ni wowe! Andika igisubizo cyawe hasi, umufasha arakigenzura.",
     thinking: "Ndashakisha mu bitabo byawe", waking: "Umufasha ari gukanguka. Ikibazo cya mbere gishobora gutwara umunota umwe",
@@ -199,6 +213,18 @@ const TEXT = {
     textSmaller: "Inyandiko nto", textBigger: "Inyandiko nini", contrast: "Itandukaniro rinini",
     askAbout: "Baza umufasha kuri ibi",
     chaptersUnavailable: "Imitwe ntiboneka. Bika imitwe nugira interineti.",
+    muraho: (name) => (name ? "Muraho, " + name + "!" : "Muraho!"),
+    continueLabel: "Komeza", pickUp: "Komeza aho wari ugeze.",
+    recommendedStart: "Umutwe w'ibanze · Inzira iyobowe irahari.",
+    yourUnits: (n) => "Imitwe yawe " + n,
+    savedCount: (n) => n + " kuri iyi telefoni",
+    unitShort: (n) => "Umutwe " + n,
+    onlineOnly: "Kuri interineti",
+    sectionsRead: (done, total) => "Ibice " + done + " kuri " + total + " byasomwe",
+    openGuidedPath: "Inzira iyobowe", openTutorUnit: "Baza umufasha",
+    underReviewRw: "Ikinyarwanda kirimo kunonosorwa: biracyari mu Cyongereza.",
+    photoCredit: "Amashusho: Igitabo cya REB Physics Senior 6.",
+    streakCount: (n) => (n === 1 ? "Umunsi 1" : "Iminsi " + n),
     sequenceTitle: "Inzira iyobowe", stepLabel: (n, total) => "Intambwe " + n + " kuri " + total,
     showGuidance: "Erekana inama", workOnIt: "Bikorane n'umufasha", markDone: "Byarangiye", done: "Byakozwe",
     sequenceSources: "Aho biva", sequenceUnavailable: "Iyi nzira ntiraboneka nta interineti. Yifungure rimwe ufite interineti.",
@@ -725,17 +751,55 @@ function themeList() {
   return (pack?.chapters || []).map((ch) => ({ unite: ch.unite, theme: ch.theme }));
 }
 
+const UNIT_META = {
+  1: { bg: "#EEE9FC", fg: "#4B34A8", img: "/web/units/unit-1.jpg" },
+  2: { bg: "#E5F4EA", fg: "#1D6B3F", img: "/web/units/unit-2.jpg" },
+  3: { bg: "#EEF4E0", fg: "#46680E", img: "/web/units/unit-3.jpg" },
+  4: { bg: "#FBEEDF", fg: "#8A4A14", img: "/web/units/unit-4.jpg" },
+  5: { bg: "#FCE8E3", fg: "#A43A23", img: "/web/units/unit-5.jpg" },
+  6: { bg: "#E0F2F3", fg: "#0A6670", img: "/web/units/unit-6.jpg" },
+  7: { bg: "#E8EAF8", fg: "#303F94", img: "/web/units/unit-7.jpg" },
+  8: { bg: "#F8E6F0", fg: "#932F6B", img: "/web/units/unit-8.jpg" },
+  9: { bg: "#F1E7F7", fg: "#6A2F8C", img: "/web/units/unit-9.jpg" },
+  10: { bg: "#E6ECF5", fg: "#34558A", img: "/web/units/unit-10.jpg" },
+  11: { bg: "#FBE5EC", fg: "#A1234D", img: "/web/units/unit-11.jpg" },
+  12: { bg: "#E1F0F8", fg: "#0E6795", img: "/web/units/unit-12.jpg" },
+  13: { bg: "#FCEBDF", fg: "#A03E0A", img: "/web/units/unit-13.jpg" },
+  14: { bg: "#E7E8F4", fg: "#2B2F7A", img: "/web/units/unit-14.jpg" },
+};
+const DEFAULT_UNIT_META = { bg: "#E3F1FF", fg: "#1566C9", img: "" };
+const unitMeta = (u) => UNIT_META[Number(u)] || DEFAULT_UNIT_META;
+const cleanUnitTheme = (theme) => String(theme || "").replace(/^Unit\s*\d+\s*:\s*/i, "");
+
+function tintChapterPill() {
+  const pill = $("chapterPill");
+  if (!pill) return;
+  if (unite && UNIT_META[unite]) {
+    pill.style.setProperty("--unit-bg", UNIT_META[unite].bg);
+    pill.style.setProperty("--unit-fg", UNIT_META[unite].fg);
+  } else {
+    pill.style.removeProperty("--unit-bg");
+    pill.style.removeProperty("--unit-fg");
+  }
+}
+
 function buildChapterSelect() {
   chapterSelect.replaceChildren();
   const themes = themeList();
-  if (!config.matiere && !themes.length) { chapterSelect.append(el("option", { value: "", text: t().unavailable })); return; }
+  if (!config.matiere && !themes.length) {
+    chapterSelect.append(el("option", { value: "", text: t().unavailable }));
+    tintChapterPill();
+    return;
+  }
   chapterSelect.append(el("option", { value: "", text: t().allChapters(subjectName() + " " + levelName()) }));
   for (const th of themes) chapterSelect.append(el("option", { value: String(th.unite), text: th.theme }));
   chapterSelect.value = unite ? String(unite) : "";
+  tintChapterPill();
 }
 chapterSelect.addEventListener("change", () => {
   unite = chapterSelect.value ? Number(chapterSelect.value) : null;
   writeJSON(storageKey + "-unite", unite);
+  tintChapterPill();
 });
 
 // ---------- questions au tuteur (en ligne, ou hors-ligne avec le pack) ----------
@@ -916,6 +980,7 @@ function applyLanguage() {
   $("streakText").textContent = t().daysInRow;
   $("xpText").textContent = t().points;
   $("courseLine").textContent = [subjectName(), levelName()].filter(Boolean).join(" · ");
+  if ($("tutorSmallPrint")) $("tutorSmallPrint").textContent = t().smallPrintShort(config.app_name || "Atelia");
   setOnline(online);
   buildModes();
   setMode(mode, afterPractice);
@@ -1065,6 +1130,46 @@ function renderSearchHits(query, results, unitFilter) {
   }
 }
 
+function unitImage(u, title, eager = false) {
+  const m = unitMeta(u);
+  const src = m.img || ("/web/units/unit-" + u + ".jpg");
+  const img = el("img", { src, alt: title || t().unitShort(u), loading: eager ? "eager" : "lazy", decoding: "async" });
+  img.addEventListener("error", () => {
+    img.replaceWith(el("span", { class: "unit-no-lg", text: t().unitShort(u) }));
+  }, { once: true });
+  return img;
+}
+
+const readSectionsSet = (u) => new Set(readJSON("atelia-read-unit-" + u, []));
+function markSectionRead(u, secId) {
+  const arr = readJSON("atelia-read-unit-" + u, []);
+  if (!arr.includes(secId)) {
+    arr.push(secId);
+    writeJSON("atelia-read-unit-" + u, arr);
+  }
+}
+
+function renderContinueHero(chapters, saved) {
+  const lastU = readJSON("atelia-last-unit", null);
+  const heroCh = chapters.find((c) => c.unite === lastU) || chapters.find((c) => c.unite === 5) || chapters[0];
+  if (!heroCh) return null;
+  const meta = unitMeta(heroCh.unite);
+  const isLast = lastU != null && heroCh.unite === lastU;
+  const title = cleanUnitTheme(heroCh.theme);
+  const card = el("button", { class: "card hero-continue", type: "button", onclick: () => openChapter(heroCh.unite) }, [
+    el("div", { class: "hero-thumb" }, [unitImage(heroCh.unite, title, true)]),
+    el("div", { class: "hero-body" }, [
+      el("span", { class: "hero-kicker", text: t().unitShort(heroCh.unite) + " · " + (saved.has(heroCh.unite) ? t().savedOffline : t().onlineOnly) }),
+      el("span", { class: "hero-title", text: title }),
+      el("span", { class: "hero-sub", text: isLast ? t().pickUp : t().recommendedStart }),
+    ]),
+    el("span", { class: "hero-cta", text: t().continueLabel + " →" }),
+  ]);
+  card.style.setProperty("--unit-bg", meta.bg);
+  card.style.setProperty("--unit-fg", meta.fg);
+  return card;
+}
+
 async function renderChapters() {
   const box = $("chaptersBox");
   if (openUnit != null) { renderReader(); return; }
@@ -1076,29 +1181,58 @@ async function renderChapters() {
     return;
   }
   const saved = packUnits();
-  const list = el("div", { class: "chapter-list" });
+  const userLabel = session?.user?.username || "";
+  const headRow = el("div", { class: "chapters-hero-head" }, [
+    el("div", {}, [
+      el("h1", { text: t().muraho(userLabel) }),
+      el("p", { class: "lead", text: t().chaptersLead }),
+    ]),
+    el("span", { class: "streak-chip", title: t().dailyGoal }, [
+      icon("correction", 15, 2.8),
+      el("span", { text: progress.streak > 0 ? t().streakCount(progress.streak) : t().goal(Math.min(progress.today, DAILY_GOAL)) }),
+    ]),
+  ]);
+
+  const savedOnPhone = chaptersList.filter((c) => saved.has(c.unite)).length;
+  const metaRow = el("div", { class: "chapters-meta-row" }, [
+    el("h2", { text: t().yourUnits(chaptersList.length) }),
+    savedOnPhone ? el("span", { class: "badge", text: t().savedCount(savedOnPhone) }) : null,
+  ]);
+
+  const grid = el("div", { class: "unit-grid" });
   for (const ch of chaptersList) {
-    list.append(el("button", { class: "card chapter-card", type: "button", onclick: () => openChapter(ch.unite) }, [
-      el("span", { class: "unit-no", text: String(ch.unite) }),
-      el("span", {}, [
-        document.createTextNode(String(ch.theme || "").replace(/^Unit\s*\d+\s*:\s*/i, "")),
-        el("span", { class: "meta" }, [
-          document.createTextNode(t().sections((ch.sections || []).length) + " "),
-          saved.has(ch.unite) ? el("span", { class: "badge", text: t().savedOffline }) : null,
-        ]),
+    const meta = unitMeta(ch.unite);
+    const title = cleanUnitTheme(ch.theme);
+    const isSaved = saved.has(ch.unite);
+    const card = el("button", { class: "card unit-card", type: "button", onclick: () => openChapter(ch.unite) }, [
+      el("div", { class: "unit-thumb" }, [
+        unitImage(ch.unite, title, ch.unite <= 4),
+        el("span", { class: "unit-pill", text: t().unitShort(ch.unite) }),
       ]),
-    ]));
+      el("span", { class: "unit-title", text: title }),
+      el("div", { class: "unit-foot" }, [
+        el("span", { class: "unit-sec-count", text: t().sections((ch.sections || []).length) }),
+        el("span", { class: isSaved ? "badge" : "badge online-only", text: isSaved ? t().savedOffline : t().onlineOnly }),
+      ]),
+    ]);
+    card.style.setProperty("--unit-bg", meta.bg);
+    card.style.setProperty("--unit-fg", meta.fg);
+    grid.append(card);
   }
-  fill(box, 
-    el("h1", { text: t().chaptersTitle }),
-    el("p", { class: "lead", text: t().chaptersLead }),
+
+  fill(box,
+    headRow,
+    renderContinueHero(chaptersList, saved),
     searchBox(t().searchChapters, (q, res) => renderSearchHits(q, res, null)),
-    list,
+    metaRow,
+    grid,
+    subjectKey === "physics" ? el("p", { class: "credit-line", text: t().photoCredit }) : null,
   );
 }
 
 async function openChapter(u, sectionId = null) {
   openUnit = u;
+  writeJSON("atelia-last-unit", u);
   await renderReader(sectionId);
 }
 
@@ -1123,30 +1257,107 @@ async function renderReader(sectionId = null) {
   const backBtn = el("button", { class: "btn btn-white btn-small", type: "button", onclick: () => { openUnit = null; renderChapters(); } },
     [icon("back", 16, 3), el("span", { text: t().back })]);
   if (!ch) { fill(box, backBtn, el("p", { class: "lead", text: t().chaptersUnavailable })); return; }
+
+  const meta = unitMeta(ch.unite);
+  const title = cleanUnitTheme(ch.theme);
+  const isSaved = packUnits().has(ch.unite);
+  const secList = ch.sections || [];
+  const readSet = readSectionsSet(ch.unite);
+
+  const toolsRow = readerTools();
+  toolsRow.hidden = true;
+  const aaBtn = el("button", { class: "btn btn-white btn-small", type: "button", "aria-expanded": "false",
+    "aria-label": t().display, title: t().display,
+    onclick: () => {
+      toolsRow.hidden = !toolsRow.hidden;
+      aaBtn.setAttribute("aria-expanded", String(!toolsRow.hidden));
+    } }, [el("span", { text: "Aa" })]);
+
+  const topbar = el("div", { class: "reader-topbar" }, [
+    backBtn,
+    el("span", { class: "reader-unit-tag", text: t().unitShort(ch.unite) }),
+    el("span", { class: "spacer" }),
+    aaBtn,
+    el("span", { class: isSaved ? "badge" : "badge online-only", text: isSaved ? t().savedOffline : t().onlineOnly }),
+  ]);
+
+  const progLabel = el("span", { text: t().sectionsRead(readSet.size, secList.length) });
+  const progFill = el("i");
+  const updateProgUI = () => {
+    const cur = readSectionsSet(ch.unite).size;
+    progLabel.textContent = t().sectionsRead(cur, secList.length);
+    progFill.style.width = secList.length ? Math.round((cur / secList.length) * 100) + "%" : "0%";
+  };
+  updateProgUI();
+
+  const banner = el("div", { class: "card unit-banner" }, [
+    el("div", { class: "unit-banner-media" }, [unitImage(ch.unite, title, true)]),
+    el("h1", { text: title }),
+    secList.length ? el("div", {}, [
+      el("div", { class: "unit-progress-row" }, [progLabel]),
+      el("div", { class: "unit-meter" }, [progFill]),
+    ]) : null,
+  ]);
+  topbar.style.setProperty("--unit-bg", meta.bg);
+  topbar.style.setProperty("--unit-fg", meta.fg);
+  banner.style.setProperty("--unit-bg", meta.bg);
+  banner.style.setProperty("--unit-fg", meta.fg);
+
+  const cards = (ch.flashcards || []).filter((fc) => fc.q_en && fc.a_en);
+  const flash = cards.length ? el("div", { class: "stack", id: "unit-quickcheck" }, [el("h2", { text: t().quickCheck }), ...cards.map((fc) =>
+    el("details", { class: "card flashcard" }, [
+      el("summary", { text: lang === "rw" && fc.q_rw ? fc.q_rw : fc.q_en }),
+      el("p", { text: (lang === "rw" && fc.a_rw ? fc.a_rw : fc.a_en) + (fc.page ? " (p. " + fc.page + ")" : "") }),
+    ]))]) : null;
+
+  const shortcuts = el("div", { class: "reader-shortcuts" }, [
+    el("button", { class: "btn btn-blue btn-small", type: "button", onclick: () => {
+      unite = ch.unite; writeJSON(storageKey + "-unite", unite);
+      buildChapterSelect(); setMode("explication"); showView("tutor"); input.focus();
+    } }, [icon("chat", 15, 2.5), el("span", { text: t().openTutorUnit })]),
+    el("button", { class: "btn btn-white btn-small", type: "button", onclick: () => showView("sequence") },
+      [icon("path", 15, 2.5), el("span", { text: t().openGuidedPath })]),
+    el("button", { class: "btn btn-white btn-small", type: "button", onclick: () => {
+      if (flash) {
+        flash.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        const firstFc = flash.querySelector("details");
+        if (firstFc) firstFc.open = true;
+      } else {
+        unite = ch.unite; writeJSON(storageKey + "-unite", unite);
+        buildChapterSelect(); setMode("entrainement"); showView("tutor"); input.focus();
+      }
+    } }, [icon("entrainement", 15, 2.5), el("span", { text: t().quickCheck })]),
+  ]);
+
   const summary = lang === "rw" && ch.summary_rw ? ch.summary_rw : ch.summary_en;
   const sections = el("div", { class: "stack" });
-  for (const sec of ch.sections || []) {
-    const d = el("details", { class: "section", id: "sec-" + sec.id }, [
-      el("summary", {}, [el("span", { text: sec.title }), el("span", { class: "pages", text: t().pages(sec.page_start, sec.page_end) })]),
+  for (const sec of secList) {
+    const d = el("details", { class: "section" + (readSet.has(sec.id) ? " is-read" : ""), id: "sec-" + sec.id }, [
+      el("summary", {}, [
+        el("span", { class: "sec-dot", "aria-hidden": "true" }),
+        el("span", { text: sec.title }),
+        el("span", { class: "pages", text: t().pages(sec.page_start, sec.page_end) }),
+      ]),
     ]);
     d.addEventListener("toggle", () => {
-      if (!d.open || d.dataset.rendered) return;
+      if (!d.open) return;
+      markSectionRead(ch.unite, sec.id);
+      d.classList.add("is-read");
+      updateProgUI();
+      if (d.dataset.rendered) return;
       const { text, translated } = sectionText(sec);
-      if (lang === "rw" && !translated) d.append(el("p", { class: "translation-note", text: t().notTranslated }));
+      if (lang === "rw" && !translated) d.append(el("p", { class: "translation-note", text: t().underReviewRw }));
       d.append(renderRich(text));
       d.append(el("div", { class: "actions" }, el("button", { class: "btn btn-white btn-small", type: "button",
-        onclick: () => { unite = ch.unite; buildChapterSelect(); setMode("explication"); input.value = sec.title.replace(/^[\d.]+\s*/, ""); showView("tutor"); autosize(); input.focus(); } },
+        onclick: () => { unite = ch.unite; writeJSON(storageKey + "-unite", unite); buildChapterSelect(); setMode("explication"); input.value = sec.title.replace(/^[\d.]+\s*/, ""); showView("tutor"); autosize(); input.focus(); } },
         [icon("chat", 16, 2.4), el("span", { text: t().askAbout })])));
       d.dataset.rendered = "1";
     });
     sections.append(d);
   }
-  const cards = (ch.flashcards || []).filter((fc) => fc.q_en && fc.a_en);
-  const flash = cards.length ? el("div", { class: "stack" }, [el("h2", { text: t().quickCheck }), ...cards.map((fc) =>
-    el("details", { class: "card flashcard" }, [
-      el("summary", { text: lang === "rw" && fc.q_rw ? fc.q_rw : fc.q_en }),
-      el("p", { text: (lang === "rw" && fc.a_rw ? fc.a_rw : fc.a_en) + (fc.page ? " (p. " + fc.page + ")" : "") }),
-    ]))]) : null;
+  const readerWrap = el("div", { class: "reader" }, sections);
+  readerWrap.style.setProperty("--unit-fg", meta.fg);
+
   const notes = (ch.teacher_notes || []);
   const notesBox = notes.length ? el("div", { class: "stack" }, [el("h2", { text: t().teacherNotes }), ...notes.map((n) =>
     el("div", { class: "card note-card" }, [
@@ -1154,14 +1365,15 @@ async function renderReader(sectionId = null) {
       el("h3", { text: n.title }),
       renderRich(lang === "rw" && n.content_rw ? n.content_rw : n.content_en),
     ]))]) : null;
-  fill(box, 
-    backBtn,
-    el("h1", { text: ch.theme }),
-    packUnits().has(ch.unite) ? el("span", { class: "badge", text: t().savedOffline }) : null,
-    readerTools(),
+
+  fill(box,
+    topbar,
+    toolsRow,
+    banner,
+    shortcuts,
     summary ? el("div", { class: "card panel" }, [el("h2", { text: t().summary }), renderRich(summary)]) : null,
     searchBox(t().searchThis, (q, res) => renderSearchHits(q, res, ch.unite)),
-    el("div", { class: "reader" }, sections),
+    readerWrap,
     flash,
     notesBox,
   );

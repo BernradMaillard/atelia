@@ -4,7 +4,7 @@
 // - Petit modèle Qwen2.5 (optionnel) : la bibliothèque Transformers.js est gardée ici après le premier
 //   téléchargement ; les fichiers du modèle sont gardés par Transformers.js dans le cache du navigateur.
 // Changer SW_VERSION à chaque mise à jour des fichiers de /web pour que les téléphones la reçoivent.
-const SW_VERSION = "atelia-v6-2026-12-09";
+const SW_VERSION = "atelia-v7-2026-12-09";
 // Le serveur répond « Vary: Origin, Accept-Encoding » : les modules JS et les polices arrivent avec un en-tête
 // Origin que le précache n'avait pas. Les fichiers sont statiques, donc on ignore Vary pour les retrouver hors-ligne.
 const MATCH = { ignoreVary: true };
@@ -38,6 +38,20 @@ const PRECACHE = [
   "/web/icons/icon-192.png",
   "/web/icons/icon-512.png",
   "/web/icons/icon-maskable-512.png",
+  "/web/units/unit-1.jpg",
+  "/web/units/unit-2.jpg",
+  "/web/units/unit-3.jpg",
+  "/web/units/unit-4.jpg",
+  "/web/units/unit-5.jpg",
+  "/web/units/unit-6.jpg",
+  "/web/units/unit-7.jpg",
+  "/web/units/unit-8.jpg",
+  "/web/units/unit-9.jpg",
+  "/web/units/unit-10.jpg",
+  "/web/units/unit-11.jpg",
+  "/web/units/unit-12.jpg",
+  "/web/units/unit-13.jpg",
+  "/web/units/unit-14.jpg",
   ...KATEX_FONTS,
 ];
 
