@@ -9,13 +9,16 @@ Formats lus : .pdf (avec texte), .docx, .txt, .md
 """
 from __future__ import annotations
 
+import csv
+import hashlib
 import json
 import re
 import sys
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import get_settings
+from .config import ROOT, get_settings
 from .units import detect_units
 
 SUPPORTED = {".pdf", ".docx", ".txt", ".md"}
@@ -342,6 +345,358 @@ def doc_type(path: Path, data_dir: Path) -> str:
     return "autre"
 
 
+_DEFINITION_TERM_RE = re.compile(
+    r"^([A-Z][a-z]+(?:\s+[A-Za-z0-9\-]+){0,4})\s+(?:is defined as|refers to)\s+([^\n.]{10,200}\.)"
+)
+_IGNORED_DEF_TERMS = {"it", "this", "that", "there", "these", "those", "which", "what", "here"}
+_COMPETENCE_RE = re.compile(
+    r"key unit competence\s*:\s*([^\n]+(?:\n(?!(?:my goals\b|[A-Z][a-z]+:))[^\n]+)?)",
+    re.IGNORECASE,
+)
+
+
+def is_teacher_source(source: str | None) -> bool:
+    """Indique si la source correspond au guide de l'enseignant (exclu des vues élève/hors-ligne)."""
+    return "teacher_guide" in (source or "").lower()
+
+
+def text_sha256(text: str) -> str:
+    """Empreinte SHA-256 stable utilisée pour invalider/réutiliser les pré-traductions."""
+    return hashlib.sha256((text or "").encode("utf-8")).hexdigest()
+
+
+def read_glossary_rows(glossary_path: Path) -> list[dict[str, str]]:
+    """Lit glossaire.csv et renvoie [{"en": ..., "rw": ..., "note": ...}]."""
+    path = Path(glossary_path)
+    if not path.exists():
+        return []
+    lines = [
+        line
+        for line in path.read_text(encoding="utf-8-sig").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    if not lines:
+        return []
+    rows: list[dict[str, str]] = []
+    for row in csv.DictReader(lines):
+        en = (row.get("en") or "").strip()
+        if en:
+            rows.append({
+                "en": en,
+                "rw": (row.get("rw") or "").strip(),
+                "note": (row.get("note") or "").strip(),
+            })
+    return rows
+
+
+def _join_section_texts(texts: list[str]) -> str:
+    """Fusionne les passages d'une section en supprimant un éventuel chevauchement exact."""
+    acc = ""
+    for raw in texts:
+        piece = (raw or "").strip()
+        if not piece:
+            continue
+        if not acc:
+            acc = piece
+            continue
+        if not has_markdown_table(acc) and not has_markdown_table(piece):
+            max_overlap = min(len(acc), len(piece), 220)
+            merged = None
+            for size in range(max_overlap, 24, -1):
+                if acc.endswith(piece[:size]):
+                    merged = acc + piece[size:]
+                    break
+            if merged is not None:
+                acc = merged
+                continue
+        acc = f"{acc}\n\n{piece}"
+    return acc
+
+
+def _clean_sentences(text: str, section_title: str = "") -> list[str]:
+    """Extrait les phrases lisibles d'un texte sans en-tête de section ni lignes de tableau."""
+    lines = []
+    for raw_line in (text or "").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("|") or line == section_title:
+            continue
+        lines.append(line)
+    body = re.sub(r"\s+", " ", " ".join(lines)).strip()
+    if not body:
+        return []
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", body) if len(s.strip()) >= 15]
+
+
+def _extract_summary_en(unit_chunks: list[dict], sections: list[dict]) -> str:
+    """Construit un résumé court ancré dans les compétences et premiers passages de l'unité."""
+    for chunk in unit_chunks:
+        match = _COMPETENCE_RE.search(chunk.get("text") or "")
+        if match:
+            competence = re.sub(r"\s+", " ", match.group(1)).strip()
+            competence = re.sub(r"\bmy goals\b.*$", "", competence, flags=re.IGNORECASE).strip()
+            if competence:
+                return competence[:450]
+    collected: list[str] = []
+    total = 0
+    for sec in sections:
+        for sentence in _clean_sentences(sec.get("content_en", ""), sec.get("title", "")):
+            collected.append(sentence)
+            total += len(sentence) + 1
+            if len(collected) >= 3 or total >= 400:
+                return " ".join(collected)[:450]
+    if collected:
+        return " ".join(collected)[:450]
+    if sections:
+        return re.sub(r"\s+", " ", sections[0].get("content_en", "")).strip()[:400]
+    return ""
+
+
+def _extract_flashcards(sections: list[dict], theme: str = "", max_cards: int = 5) -> list[dict]:
+    """Génère des fiches Q&R ancrées dans les sections de l'unité (sans IA ni hallucination)."""
+    cards: list[dict] = []
+    for sec in sections:
+        if len(cards) >= max_cards:
+            break
+        content = sec.get("content_en", "")
+        title = sec.get("title", "this section")
+        topic_label = f"{theme} ({title})" if theme and title in ("Overview", "Experiments & Activities") else title
+        page = int(sec.get("page_start", 0) or 0)
+
+        q_en: str | None = None
+        a_en: str | None = None
+        sentences = _clean_sentences(content, title)
+        for sentence in sentences:
+            def_match = _DEFINITION_TERM_RE.search(sentence)
+            if def_match:
+                term = def_match.group(1).strip(" :-")
+                first_word = term.split()[0].lower() if term.split() else ""
+                if 4 <= len(term) <= 45 and first_word not in _IGNORED_DEF_TERMS:
+                    q_en = f"What is {term}?"
+                    a_en = sentence[:320]
+                    break
+        if not q_en:
+            if sentences:
+                q_en = f"What are the key points of {topic_label}?"
+                a_en = " ".join(sentences[:2])[:320]
+            elif content.strip():
+                q_en = f"What data or information is presented in {topic_label}?"
+                a_en = re.sub(r"\s+", " ", content).strip()[:320]
+        if q_en and a_en:
+            cards.append({
+                "q_en": q_en,
+                "a_en": a_en,
+                "q_rw": None,
+                "a_rw": None,
+                "page": page,
+            })
+    return cards
+
+
+def _load_translations(translations_path: Path | None) -> dict:
+    if not translations_path:
+        return {}
+    path = Path(translations_path)
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _attach_translations(chapter: dict, tr_chapter: dict | None) -> None:
+    """Attache les traductions RW pré-générées au chapitre si les empreintes concordent."""
+    if not isinstance(tr_chapter, dict):
+        return
+    summary_rw = tr_chapter.get("summary_rw")
+    if isinstance(summary_rw, str) and summary_rw.strip():
+        expected = tr_chapter.get("summary_en_hash")
+        if not expected or expected == text_sha256(chapter.get("summary_en", "")):
+            chapter["summary_rw"] = summary_rw
+
+    tr_sections = tr_chapter.get("sections") or {}
+    if isinstance(tr_sections, dict):
+        for sec in chapter.get("sections", []):
+            entry = tr_sections.get(sec["id"])
+            if isinstance(entry, str) and entry.strip():
+                sec["content_rw"] = entry
+            elif isinstance(entry, dict):
+                content_rw = entry.get("content_rw")
+                if isinstance(content_rw, str) and content_rw.strip():
+                    expected = entry.get("content_en_hash")
+                    if not expected or expected == text_sha256(sec.get("content_en", "")):
+                        sec["content_rw"] = content_rw
+
+    tr_cards = tr_chapter.get("flashcards") or []
+    if isinstance(tr_cards, list):
+        by_hash = {
+            (card.get("q_en_hash"), card.get("a_en_hash")): card
+            for card in tr_cards
+            if isinstance(card, dict) and card.get("q_en_hash") and card.get("a_en_hash")
+        }
+        for idx, fc in enumerate(chapter.get("flashcards", [])):
+            key = (text_sha256(fc.get("q_en", "")), text_sha256(fc.get("a_en", "")))
+            match = by_hash.get(key)
+            if match is None and idx < len(tr_cards) and isinstance(tr_cards[idx], dict):
+                if "q_en_hash" not in tr_cards[idx]:
+                    match = tr_cards[idx]
+            if not match:
+                continue
+            if isinstance(match.get("q_rw"), str) and match["q_rw"].strip():
+                fc["q_rw"] = match["q_rw"]
+            if isinstance(match.get("a_rw"), str) and match["a_rw"].strip():
+                fc["a_rw"] = match["a_rw"]
+
+
+def _pick_primary(values: list[tuple[str, bool]], fallback: str) -> str:
+    """Choisit la valeur la plus fréquente en priorisant Student_Book si disponible."""
+    student_counts = Counter(val for val, is_student in values if is_student and val)
+    if student_counts:
+        return student_counts.most_common(1)[0][0]
+    all_counts = Counter(val for val, _ in values if val)
+    return all_counts.most_common(1)[0][0] if all_counts else fallback
+
+
+def structure_chapters(chunks: list[dict], translations: dict | None = None) -> list[dict]:
+    """Regroupe les passages de cours (hors Teacher_Guide) par unité et par section."""
+    by_unit: dict[int, list[dict]] = {}
+    for chunk in chunks:
+        if chunk.get("type") != "cours" or is_teacher_source(chunk.get("source")):
+            continue
+        unite = chunk.get("unite")
+        if unite is None:
+            continue
+        by_unit.setdefault(int(unite), []).append(chunk)
+
+    tr_chapters = (translations or {}).get("chapters") or {}
+    chapters: list[dict] = []
+    for unite in sorted(by_unit):
+        unit_chunks = sorted(
+            by_unit[unite],
+            key=lambda c: (
+                0 if "student_book" in (c.get("source") or "").lower() else 1,
+                c.get("source") or "",
+                c.get("page") if c.get("page") is not None else 0,
+                c.get("id") if c.get("id") is not None else 0,
+            ),
+        )
+        theme = _pick_primary(
+            [((c.get("theme") or "").strip(), "student_book" in (c.get("source") or "").lower()) for c in unit_chunks],
+            f"Unit {unite}",
+        )
+        source = _pick_primary(
+            [((c.get("source") or "").strip(), "student_book" in (c.get("source") or "").lower()) for c in unit_chunks],
+            "",
+        )
+
+        grouped_sections: dict[tuple[str, str], list[dict]] = {}
+        for chunk in unit_chunks:
+            src = chunk.get("source") or ""
+            sec_title = (chunk.get("section") or "").strip()
+            if not sec_title:
+                sec_title = detect_section(chunk.get("text", "")) or ""
+            if not sec_title:
+                sec_title = "Experiments & Activities" if "experiment" in src.lower() else "Overview"
+            grouped_sections.setdefault((src, sec_title), []).append(chunk)
+
+        sections: list[dict] = []
+        for idx, ((_src, title), sec_chunks) in enumerate(grouped_sections.items(), start=1):
+            pages = [int(c["page"]) for c in sec_chunks if c.get("page") is not None]
+            sections.append({
+                "id": f"u{unite}-s{idx}",
+                "title": title,
+                "page_start": min(pages) if pages else 0,
+                "page_end": max(pages) if pages else 0,
+                "content_en": _join_section_texts([c.get("text", "") for c in sec_chunks]),
+                "content_rw": None,
+                "has_table": any(
+                    bool(c.get("has_table")) or has_markdown_table(c.get("text", ""))
+                    for c in sec_chunks
+                ),
+            })
+
+        chapter = {
+            "unite": unite,
+            "theme": theme,
+            "source": source,
+            "sections": sections,
+            "summary_en": _extract_summary_en(unit_chunks, sections),
+            "summary_rw": None,
+            "flashcards": _extract_flashcards(sections, theme=theme),
+        }
+        tr_ch = tr_chapters.get(str(unite))
+        if tr_ch is None:
+            tr_ch = tr_chapters.get(unite)
+        _attach_translations(chapter, tr_ch)
+        chapters.append(chapter)
+    return chapters
+
+
+def build_chapters_and_offline_pack(
+    chunks: list[dict],
+    chapters_path: Path,
+    offline_pack_path: Path,
+    glossary_path: Path,
+    max_offline_chapters: int = 8,
+    translations_path: Path | None = None,
+) -> tuple[int, int]:
+    """Génère chapters.json et offline_pack.json (< 10 chapitres) en excluant Teacher_Guide."""
+    clamped_max = min(max(1, int(max_offline_chapters)), 9)
+    translations = _load_translations(translations_path)
+    chapters = structure_chapters(chunks, translations=translations)
+
+    chapters_out = Path(chapters_path)
+    offline_out = Path(offline_pack_path)
+    chapters_out.parent.mkdir(parents=True, exist_ok=True)
+    offline_out.parent.mkdir(parents=True, exist_ok=True)
+
+    chapters_out.write_text(
+        json.dumps({"chapters": chapters}, ensure_ascii=False, indent=1),
+        encoding="utf-8",
+    )
+
+    offline_chapters = chapters[:clamped_max]
+    selected_unites = {ch["unite"] for ch in offline_chapters}
+    offline_chunks = [
+        {
+            "id": c.get("id"),
+            "source": c.get("source", ""),
+            "unite": int(c["unite"]),
+            "theme": c.get("theme"),
+            "section": c.get("section"),
+            "page": c.get("page"),
+            "has_table": bool(c.get("has_table") or has_markdown_table(c.get("text", ""))),
+            "text": c.get("text", ""),
+        }
+        for c in chunks
+        if c.get("type") == "cours"
+        and not is_teacher_source(c.get("source"))
+        and c.get("unite") is not None
+        and int(c["unite"]) in selected_unites
+    ]
+    glossary = read_glossary_rows(Path(glossary_path)) if glossary_path else []
+    if translations:
+        needs_native_review = bool(translations.get("needs_native_review", True))
+    else:
+        needs_native_review = any(bool(g.get("rw")) for g in glossary)
+
+    offline_out.write_text(
+        json.dumps(
+            {
+                "chapters": offline_chapters,
+                "glossary": glossary,
+                "offline_chunks": offline_chunks,
+                "needs_native_review": needs_native_review,
+            },
+            ensure_ascii=False,
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
+    return len(chapters), len(offline_chapters)
+
+
 def build_index(
     data_dir: Path,
     index_path: Path,
@@ -401,11 +756,25 @@ def build_index(
         "chunks": chunks,
     }
     index_path.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    resolved_chapters = chapters_path or (index_path.parent / "chapters.json")
+    resolved_offline = offline_pack_path or (index_path.parent / "offline_pack.json")
+    resolved_glossary = glossary_path or (ROOT / "glossaire.csv")
+    resolved_translations = translations_path or (data_dir / "translations" / "offline_rw.json")
+    build_chapters_and_offline_pack(
+        chunks,
+        resolved_chapters,
+        resolved_offline,
+        resolved_glossary,
+        max_offline_chapters=max_offline_chapters,
+        translations_path=resolved_translations,
+    )
     return len(chunks)
 
 
 def main() -> None:
     settings = get_settings()
+    translations_path = settings.data_dir / "translations" / "offline_rw.json"
     count = build_index(
         settings.data_dir,
         settings.index_path,
@@ -414,8 +783,12 @@ def main() -> None:
         offline_pack_path=settings.offline_pack_path,
         glossary_path=settings.glossary_path,
         max_offline_chapters=settings.offline_chapter_count,
+        translations_path=translations_path,
     )
-    print(f"Index écrit : {settings.index_path} ({count} passages)")
+    print(
+        f"Index écrit : {settings.index_path} ({count} passages) ; "
+        f"chapitres : {settings.chapters_path} ; pack hors-ligne : {settings.offline_pack_path}"
+    )
 
 
 if __name__ == "__main__":

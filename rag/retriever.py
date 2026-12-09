@@ -7,9 +7,12 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+from copy import deepcopy
 from pathlib import Path
 
 from rank_bm25 import BM25Okapi
+
+from .ingest import is_teacher_source, structure_chapters
 
 STOPWORDS = set("""
 le la les l un une des de du d et en a au aux pour par sur sous dans est sont etre avoir ai as avons avez ont
@@ -40,14 +43,69 @@ def tokenize(text: str) -> list[str]:
 
 
 class Retriever:
-    def __init__(self, index_path: Path):
-        payload = json.loads(Path(index_path).read_text(encoding="utf-8"))
+    def __init__(self, index_path: Path, chapters_path: Path | None = None):
+        self.index_path = Path(index_path)
+        payload = json.loads(self.index_path.read_text(encoding="utf-8"))
         self.chunks: list[dict] = payload.get("chunks", [])
+        self.chapters_path = (
+            Path(chapters_path)
+            if chapters_path is not None
+            else self.index_path.parent / "chapters.json"
+        )
         # le titre de l'unité est indexé avec le passage : il aide à trouver le passage qui traite vraiment du sujet
         corpus = [tokenize(c["text"] + " " + c["source"] + " " + (c.get("theme") or "")) for c in self.chunks]
         self.token_sets = [set(tokens) for tokens in corpus]
         self.vocabulary = set().union(*self.token_sets) if self.token_sets else set()
         self.bm25 = BM25Okapi(corpus) if self.chunks else None
+
+    def _load_base_chapters(self) -> list[dict]:
+        if getattr(self, "_chapters_cache", None) is not None:
+            return self._chapters_cache
+        if self.chapters_path.exists():
+            raw = json.loads(self.chapters_path.read_text(encoding="utf-8")).get("chapters", [])
+            chapters = [ch for ch in raw if not is_teacher_source(ch.get("source"))]
+        else:
+            chapters = structure_chapters(self.chunks)
+        self._chapters_cache = chapters
+        return self._chapters_cache
+
+    def _teacher_excerpts_for_unit(self, unite: int) -> list[dict]:
+        excerpts = [
+            {
+                "id": c.get("id"),
+                "source": c.get("source"),
+                "section": c.get("section"),
+                "page": c.get("page"),
+                "has_table": bool(c.get("has_table")),
+                "text": c.get("text", ""),
+            }
+            for c in self.chunks
+            if c.get("type") == "cours"
+            and is_teacher_source(c.get("source"))
+            and c.get("unite") is not None
+            and int(c["unite"]) == int(unite)
+        ]
+        excerpts.sort(key=lambda item: (item["page"] if item["page"] is not None else 0, item["id"] or 0))
+        return excerpts
+
+    def _format_chapter(self, chapter: dict, include_teacher: bool) -> dict:
+        out = deepcopy(chapter)
+        if include_teacher:
+            out["teacher_excerpts"] = self._teacher_excerpts_for_unit(int(out["unite"]))
+        else:
+            out.pop("teacher_excerpts", None)
+        return out
+
+    def chapters(self, include_teacher: bool = False) -> list[dict]:
+        """Renvoie les chapitres structurés (Teacher_Guide exclu par défaut)."""
+        return [self._format_chapter(ch, include_teacher) for ch in self._load_base_chapters()]
+
+    def chapter_detail(self, unite: int, include_teacher: bool = False) -> dict | None:
+        """Renvoie un chapitre structuré par numéro d'unité, avec extraits enseignant si autorisé."""
+        for ch in self._load_base_chapters():
+            if ch.get("unite") is not None and int(ch["unite"]) == int(unite):
+                return self._format_chapter(ch, include_teacher)
+        return None
 
     def unknown_ratio(self, text: str) -> float:
         """Part des mots d'une question absents de tous les documents (proche de 1 : autre langue que le cours)."""
