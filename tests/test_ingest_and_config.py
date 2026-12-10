@@ -340,3 +340,59 @@ def test_read_pdf_frees_pdfminer_cycles_after_each_file(monkeypatch, tmp_path):
     pdf_path.write_bytes(b"%PDF-1.4 fake")
     read_pdf(pdf_path)
     assert calls, "read_pdf doit libérer la mémoire à la fin de chaque fichier"
+
+
+def test_read_pdf_recovers_identity_h_cids_without_tounicode():
+    """Les polices Type0 sans ToUnicode (Cambria/Italic/SymbolMT) doivent être décodées au lieu d'être supprimées."""
+    from pathlib import Path
+    from rag.ingest import clean_text, read_pdf
+
+    book = Path(__file__).resolve().parent.parent / "data" / "cours" / "REB_Physics_S6_Student_Book.pdf"
+    if book.exists():
+        pages = dict(read_pdf(book))
+        assert all("(cid:" not in txt for txt in pages.values())
+        p204 = clean_text(pages[204])
+        assert "optical transmitters must be designed to be compact, efficient and reliable" in p204.lower()
+        assert "Fig.6." in p204 and "Optical" in p204 and "Transmitter and receiver blocks" in p204
+        # Italics digit offset check: PDF p.189 heading 6.1.1 (must be 6.1.1, not 2.5.5 or empty)
+        assert "6.1.1" in clean_text(pages[189])
+        # Calibri-Bold ligature title on p.323
+        assert "Function of CT scan" in clean_text(pages[323])
+        # SymbolMT equations & nuclear symbols
+        assert "Δm" in clean_text(pages[156])
+        assert "ℏ" in clean_text(pages[244])
+
+
+def test_pdf_fonts_cmaps_handle_italic_digit_shift_and_mock_pages():
+    """Vérifie parse_tounicode_cmap, le décalage Cambria-Italic et la réparation sûre sur page simulée."""
+    from rag.pdf_fonts import parse_tounicode_cmap, repair_pdfplumber_page_chars, resolve_cid
+
+    cmap_bytes = (
+        b"1 begincodespacerange <0000> <ffff> endcodespacerange\n"
+        b"2 beginbfchar <0003> <0020> <01e1> <002c> endbfchar\n"
+        b"2 beginbfrange <0372> <037b> <0030> <0083> <0085> [<0061> <0062> <0063>] endbfrange\n"
+    )
+    parsed = parse_tounicode_cmap(cmap_bytes)
+    assert parsed[3] == " "
+    assert parsed[481] == ","
+    assert parsed[882] == "0" and parsed[891] == "9"
+    assert parsed[131] == "a" and parsed[133] == "c"
+
+    pdf_maps = {"exact": {"Cambria": parsed}, "base": {"Cambria": parsed}}
+    assert resolve_cid("HMEGOE+Cambria", 887, pdf_maps) == "5"
+    assert resolve_cid("HMEONF+Cambria-Italic", 887, pdf_maps) == "1"
+    assert resolve_cid("HMEONF+Cambria-Italic", 892, pdf_maps) == "6"
+    assert resolve_cid("HMEONF+Cambria-Italic", 131, pdf_maps) == "a"
+    assert resolve_cid("HMEKPF+SymbolMT", 39, pdf_maps) == "Δ"
+
+    class _FakeCharPage:
+        chars = [
+            {"text": "(cid:145)", "fontname": "HMEGOE+Cambria"},
+            {"text": "(cid:892)", "fontname": "HMEONF+Cambria-Italic"},
+            {"text": "x", "fontname": "Cambria"},
+        ]
+
+    page = _FakeCharPage()
+    repair_pdfplumber_page_chars(page, pdf_maps)
+    assert [c["text"] for c in page.chars] == ["o", "6", "x"]
+    repair_pdfplumber_page_chars(object(), pdf_maps)  # sans .chars : aucun crash

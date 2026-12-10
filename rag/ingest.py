@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .config import ROOT, get_settings
+from .pdf_fonts import extract_pdf_font_cmaps, repair_pdfplumber_page_chars
 from .units import detect_units
 
 SUPPORTED = {".pdf", ".docx", ".txt", ".md"}
@@ -43,7 +44,7 @@ def clean_text(text: str) -> str:
     """Retire les caractères parasites laissés par les formules des PDF (codes de contrôle, symboles privés, CID)."""
     text = re.sub(r"\(cid:\d+\)", " ", text)
     text = re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\ue000-\uf8ff\ufffd]", " ", text)
-    return text.replace("ﬁ", "fi").replace("ﬂ", "fl")
+    return text.replace("\u00a0", " ").replace("ﬁ", "fi").replace("ﬂ", "fl")
 
 
 def _normalize_cell(cell: str | None) -> str:
@@ -111,10 +112,13 @@ def extract_tables_markdown(pdf_path: Path, page_number: int) -> list[str]:
     except ImportError:
         return []
     try:
+        font_maps = extract_pdf_font_cmaps(pdf_path)
         with pdfplumber.open(str(pdf_path)) as pdf:
             if page_number > len(pdf.pages):
                 return []
-            return _extract_tables_from_page(pdf.pages[page_number - 1])
+            page = pdf.pages[page_number - 1]
+            repair_pdfplumber_page_chars(page, font_maps)
+            return _extract_tables_from_page(page)
     except Exception:
         return []
 
@@ -167,10 +171,12 @@ def _read_pdf_pages(path: Path) -> list[tuple[int | None, str]]:
     fallback_state: dict = {}
     try:
         import pdfplumber
+        font_maps = extract_pdf_font_cmaps(path)
         plumber_pages: list[tuple[int | None, str]] = []
         with pdfplumber.open(str(path)) as pdf:
             for number, page in enumerate(pdf.pages, start=1):
                 try:
+                    repair_pdfplumber_page_chars(page, font_maps)
                     try:
                         text = page.extract_text() or ""
                     except Exception:
