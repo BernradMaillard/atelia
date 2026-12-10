@@ -4,7 +4,7 @@
 // - Petit modèle Qwen2.5 (optionnel) : la bibliothèque Transformers.js est gardée ici après le premier
 //   téléchargement ; les fichiers du modèle sont gardés par Transformers.js dans le cache du navigateur.
 // Changer SW_VERSION à chaque mise à jour des fichiers de /web pour que les téléphones la reçoivent.
-const SW_VERSION = "atelia-v7-2026-12-09";
+const SW_VERSION = "atelia-v8-2026-12-10";
 // Le serveur répond « Vary: Origin, Accept-Encoding » : les modules JS et les polices arrivent avec un en-tête
 // Origin que le précache n'avait pas. Les fichiers sont statiques, donc on ignore Vary pour les retrouver hors-ligne.
 const MATCH = { ignoreVary: true };
@@ -30,9 +30,11 @@ const PRECACHE = [
   "/web/vendor/katex.min.css",
   "/web/vendor/marked.min.js",
   "/web/vendor/purify.min.js",
-  "/web/vendor/nunito/nunito.css",
-  "/web/vendor/nunito/nunito-latin-wght-normal.woff2",
-  "/web/vendor/nunito/nunito-latin-ext-wght-normal.woff2",
+  "/web/vendor/fonts-ui/fonts.css",
+  "/web/vendor/fonts-ui/atkinson-hyperlegible-next-latin-wght-normal.woff2",
+  "/web/vendor/fonts-ui/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2",
+  "/web/vendor/fonts-ui/lexend-latin-wght-normal.woff2",
+  "/web/vendor/fonts-ui/lexend-latin-ext-wght-normal.woff2",
   "/web/icons/favicon-32.png",
   "/web/icons/apple-touch-icon-180.png",
   "/web/icons/icon-192.png",

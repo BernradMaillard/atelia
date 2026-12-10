@@ -141,3 +141,54 @@ def test_unit_illustrations_exist_are_lightweight_and_precached():
     assert "/web/units/unit-" in app_js
     assert "unit-grid" in styles_css
     assert "#EEE9FC" in app_js and "#FCE8E3" in app_js
+
+
+def test_fonts_are_atkinson_for_text_and_lexend_for_titles_served_locally():
+    """Maquette : Atkinson Hyperlegible Next (texte, I/l/1 et O/0 bien distincts) et Lexend (titres), hors-ligne."""
+    index_html = (WEB / "index.html").read_text(encoding="utf-8")
+    styles_css = (WEB / "styles.css").read_text(encoding="utf-8")
+    sw_text = (WEB / "sw.js").read_text(encoding="utf-8")
+    assert "/web/vendor/fonts-ui/fonts.css" in index_html
+    assert "nunito" not in (index_html + styles_css + sw_text).lower()
+    assert '"Atkinson Hyperlegible Next"' in styles_css and '"Lexend"' in styles_css
+    fonts_css = (WEB / "vendor" / "fonts-ui" / "fonts.css").read_text(encoding="utf-8")
+    for family in ("atkinson-hyperlegible-next", "lexend"):
+        for subset in ("latin", "latin-ext"):
+            name = f"{family}-{subset}-wght-normal.woff2"
+            assert (WEB / "vendor" / "fonts-ui" / name).stat().st_size > 5_000
+            assert f"/web/vendor/fonts-ui/{name}" in fonts_css
+            assert f"/web/vendor/fonts-ui/{name}" in sw_text
+
+
+def test_unit_photos_are_free_licence_with_credits_in_me_not_on_the_chapters_screen():
+    """Photos libres (Wikimedia Commons) : crédits complets dans « Me », pas de ligne de crédit sur l'accueil."""
+    app_js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert "REB Physics Senior 6 Student" not in app_js and "credit-line" not in app_js
+    block = app_js[app_js.index("const PHOTO_CREDITS"):]
+    block = block[:block.index("];")]
+    assert block.count("commons.wikimedia.org/wiki/File:") == 14
+    for licence in ("CC0", "Public domain", "CC BY 2.0", "CC BY-SA 3.0", "CC BY-SA 4.0", "CC BY 4.0"):
+        assert licence in block
+    assert "photoCredits" in app_js and "renderPhotoCredits" in app_js
+
+
+def _contrast(hex_a: str, hex_b: str) -> float:
+    def lum(h: str) -> float:
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(hex_a), lum(hex_b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_colour_tokens_follow_60_30_10_and_stay_readable():
+    """Maquette 60/30/10 : fond blanc, surfaces gris-bleu, bleu Atelia en accent ; textes lisibles (≥ 4,5:1)."""
+    css = (WEB / "styles.css").read_text(encoding="utf-8")
+    token = lambda name: re.search(r"--%s:\s*(#[0-9A-Fa-f]{6})" % name, css).group(1)
+    assert token("bg").upper() == "#FFFFFF"
+    assert token("surface").upper() == "#F2F5F9"
+    assert token("blue").upper() == "#1566C9"
+    assert _contrast("#FFFFFF", token("blue")) >= 4.5      # texte blanc sur les boutons bleus
+    assert _contrast(token("muted"), "#FFFFFF") >= 4.5     # texte secondaire sur fond blanc
+    assert _contrast(token("muted"), token("surface")) >= 4.5
+    assert _contrast(token("ink"), "#FFFFFF") >= 7

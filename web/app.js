@@ -98,7 +98,7 @@ const TEXT = {
     sectionsRead: (done, total) => done + " of " + total + " sections read",
     openGuidedPath: "Guided path", openTutorUnit: "Ask tutor",
     underReviewRw: "Kinyarwanda version: under review — shown in English.",
-    photoCredit: "Illustrations: REB Physics Senior 6 Student's Book.",
+    photoCredits: "About and photo credits", photoCreditsLead: "Unit photos come from Wikimedia Commons under free licences.",
     streakCount: (n) => n + (n === 1 ? " day" : " days"),
     // sequence
     sequenceTitle: "Guided path", stepLabel: (n, total) => "Step " + n + " of " + total,
@@ -223,7 +223,7 @@ const TEXT = {
     sectionsRead: (done, total) => "Ibice " + done + " kuri " + total + " byasomwe",
     openGuidedPath: "Inzira iyobowe", openTutorUnit: "Baza umufasha",
     underReviewRw: "Ikinyarwanda kirimo kunonosorwa: biracyari mu Cyongereza.",
-    photoCredit: "Amashusho: Igitabo cya REB Physics Senior 6.",
+    photoCredits: "Ibyerekeye porogaramu n'amafoto", photoCreditsLead: "Amafoto y'imitwe akomoka kuri Wikimedia Commons, afite uruhushya rwo kuyakoresha.",
     streakCount: (n) => (n === 1 ? "Umunsi 1" : "Iminsi " + n),
     sequenceTitle: "Inzira iyobowe", stepLabel: (n, total) => "Intambwe " + n + " kuri " + total,
     showGuidance: "Erekana inama", workOnIt: "Bikorane n'umufasha", markDone: "Byarangiye", done: "Byakozwe",
@@ -767,6 +767,24 @@ const UNIT_META = {
   13: { bg: "#FCEBDF", fg: "#A03E0A", img: "/web/units/unit-13.jpg" },
   14: { bg: "#E7E8F4", fg: "#2B2F7A", img: "/web/units/unit-14.jpg" },
 };
+// Photos des unités : Wikimedia Commons, licences libres. CC BY et CC BY-SA demandent de citer auteur et licence.
+const PHOTO_CREDITS = [
+  { unit: 1, title: "Tradational Rwanda Drum\"Ingoma\"", author: "Happy Gentille", licence: "CC0", url: "https://commons.wikimedia.org/wiki/File:Tradational_Rwanda_Drum%22Ingoma%22.jpg" },
+  { unit: 2, title: "Greenhouse effect diagram", author: "Spm; derivative work: Alexchris", licence: "Public domain", url: "https://commons.wikimedia.org/wiki/File:Greenhouse_effect_diagram.png" },
+  { unit: 3, title: "DomesticSolarHeater SouthAfrica", author: "Martinvl", licence: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:DomesticSolarHeater_SouthAfrica.jpg" },
+  { unit: 4, title: "1989 Loma Prieta earthquake seismogram", author: "United States Geological Survey", licence: "Public domain", url: "https://commons.wikimedia.org/wiki/File:1989_Loma_Prieta_earthquake_seismogram.jpg" },
+  { unit: 5, title: "Uranium (Element - 92) 3", author: "James St. John", licence: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:Uranium_(Element_-_92)_3.jpg" },
+  { unit: 6, title: "Propagation of light through the core of an optical fiber. Macro visualization.", author: "AZToshkov", licence: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Propagation_of_light_through_the_core_of_an_optical_fiber._Macro_visualization..JPG" },
+  { unit: 7, title: "Communications Mast in the African Bush", author: "Kernow Skies", licence: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Communications_Mast_in_the_African_Bush.jpg" },
+  { unit: 8, title: "Views of the LHC tunnel sector 3-4, tirage 2", author: "Maximilien Brice (CERN)", licence: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Views_of_the_LHC_tunnel_sector_3-4,_tirage_2.jpg" },
+  { unit: 9, title: "Proton Quark Structure", author: "Bakeed", licence: "CC0", url: "https://commons.wikimedia.org/wiki/File:Proton_Quark_Structure.png" },
+  { unit: 10, title: "X-ray by Wilhelm Röntgen of Albert von Kölliker's hand - 18960123-02", author: "Wilhelm Röntgen (current version: Old Moonraker)", licence: "Public domain", url: "https://commons.wikimedia.org/wiki/File:X-ray_by_Wilhelm_R%C3%B6ntgen_of_Albert_von_K%C3%B6lliker%27s_hand_-_18960123-02.jpg" },
+  { unit: 11, title: "Laser beam", author: "Netweb01", licence: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Laser_beam.jpg" },
+  { unit: 12, title: "A medical ultrasound linear array probe, scan head, transducer", author: "Harrison Keely", licence: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:A_medical_ultrasound_linear_array_probe,_scan_head,_transducer.jpg" },
+  { unit: 13, title: "Linear Accelerator - Elekta Compact model", author: "Narenfox", licence: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Linear_Accelerator_-_Elekta_Compact_model.jpg" },
+  { unit: 14, title: "Hubble2005-01-barred-spiral-galaxy-NGC1300", author: "NASA, ESA and The Hubble Heritage Team (STScI/AURA)", licence: "Public domain", url: "https://commons.wikimedia.org/wiki/File:Hubble2005-01-barred-spiral-galaxy-NGC1300.jpg" },
+];
+
 const DEFAULT_UNIT_META = { bg: "#E3F1FF", fg: "#1566C9", img: "" };
 const unitMeta = (u) => UNIT_META[Number(u)] || DEFAULT_UNIT_META;
 const cleanUnitTheme = (theme) => String(theme || "").replace(/^Unit\s*\d+\s*:\s*/i, "");
@@ -1226,7 +1244,6 @@ async function renderChapters() {
     searchBox(t().searchChapters, (q, res) => renderSearchHits(q, res, null)),
     metaRow,
     grid,
-    subjectKey === "physics" ? el("p", { class: "credit-line", text: t().photoCredit }) : null,
   );
 }
 
@@ -1470,6 +1487,19 @@ async function downloadPack(statusEl) {
 }
 
 // ---------- onglet « Moi » ----------
+function renderPhotoCredits() {
+  const list = el("ul", { class: "credits" }, PHOTO_CREDITS.map((c) => el("li", {}, [
+    el("span", { text: t().unitShort(c.unit) + " · " }),
+    el("a", { href: c.url, target: "_blank", rel: "noopener", text: c.title }),
+    el("span", { class: "muted", text: " — " + c.author + " · " + c.licence }),
+  ])));
+  return el("details", { class: "card panel credits-panel" }, [
+    el("summary", { text: t().photoCredits }),
+    el("p", { class: "muted", text: t().photoCreditsLead }),
+    list,
+  ]);
+}
+
 async function renderMe() {
   const box = $("meBox");
   const accountPanel = el("div", { class: "card panel" }, [el("h2", { text: t().account })]);
@@ -1569,7 +1599,7 @@ async function renderMe() {
     questionsPanel.append(el("p", { class: "muted", text: sessionValid() ? t().needOnline : t().notSignedIn }));
   }
 
-  fill(box, el("h1", { text: t().meTitle }), accountPanel, packPanel, aiPanel, display, questionsPanel);
+  fill(box, el("h1", { text: t().meTitle }), accountPanel, packPanel, aiPanel, display, questionsPanel, renderPhotoCredits());
 }
 
 // ---------- espace enseignant / admin ----------
