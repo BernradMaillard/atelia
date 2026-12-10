@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1A7FE8">
+<meta name="theme-color" content="#1566C9">
 <meta name="description" content="Atelia, an AI physics tutor for Rwandan Senior 6 students. Works offline on downloaded chapters.">
 <title>Atelia AI tutor</title>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -21,43 +21,38 @@
 <!-- data-ask-endpoint : l'adresse des questions des élèves (sans clé API, limitée par élève et par jour). -->
 <body data-ask-endpoint="/web/ask">
 <div class="app">
-  <header>
-    <div class="wrap">
-      <div class="bar">
-        <img class="logo-img" src="/web/icons/icon-192.png" alt="" width="40" height="40">
-        <div class="brand">
-          <span class="name-row"><span class="name" id="brand">Atelia</span><span class="ai-badge" id="aiBadge" title="Artificial intelligence">AI</span></span>
-        </div>
-        <span class="spacer"></span>
-        <span class="net" id="net" role="status">Online</span>
-        <div class="lang" role="group" aria-label="Language / Ururimi" id="langGroup">
-          <button type="button" data-lang="en" aria-pressed="true" title="English">EN</button>
-          <button type="button" data-lang="rw" aria-pressed="false" title="Ikinyarwanda">RW</button>
-        </div>
-      </div>
-      <p class="notice" id="notice" role="status" hidden></p>
-    </div>
-  </header>
+  <!-- Bandeau d'état : seulement hors-ligne ou pendant le démarrage du serveur -->
+  <div class="statusbar">
+    <span class="net" id="net" role="status">Online</span>
+    <p class="notice" id="notice" role="status" hidden></p>
+  </div>
 
-  <!-- Connexion / inscription (pseudonyme) -->
-  <section class="view" id="view-auth" hidden>
-    <div class="wrap auth" id="authBox"></div>
-  </section>
+  <!-- Connexion : rôle, puis pseudonyme et mot de passe -->
+  <section class="view" id="view-auth" hidden><div id="authBox"></div></section>
+
+  <!-- Accueil -->
+  <section class="view" id="view-home" hidden><div id="homeBox"></div></section>
+
+  <!-- Unités, page d'une unité et lecture d'une leçon -->
+  <section class="view" id="view-chapters" hidden><div id="chaptersBox"></div></section>
 
   <!-- Tuteur IA -->
   <section class="view" id="view-tutor" hidden>
-    <main class="wrap">
-      <div class="tutor-top">
-        <span class="chapter" id="chapterPill">
-          <label for="chapter" class="sr-only" id="chapterLabel">Chapter</label>
-          <select id="chapter"><option value="">Loading your course</option></select>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </span>
-        <span class="spacer"></span>
-        <button class="btn btn-white icon-btn" id="newChat" type="button" aria-label="New chat" title="New chat">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
+    <header class="tutor-head">
+      <div class="wrap tutor-head-row">
+        <button class="round-btn" id="historyBtn" type="button" aria-label="Question history" aria-haspopup="dialog" aria-controls="historyDrawer"></button>
+        <div class="tutor-title">
+          <span class="tutor-name" id="tutorName">Atelia tutor</span>
+          <span class="chapter" id="chapterPill">
+            <label for="chapter" class="sr-only" id="chapterLabel">Chapter</label>
+            <select id="chapter"><option value="">Loading your course</option></select>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </span>
+        </div>
+        <button class="round-btn" id="newChat" type="button" aria-label="New question" title="New question"></button>
       </div>
+    </header>
+    <main class="wrap tutor-main">
       <div class="thread" id="thread" aria-live="polite"></div>
     </main>
     <div class="composer">
@@ -65,33 +60,39 @@
         <p class="composer-note" id="tutorSmallPrint"></p>
         <div class="modes" role="group" aria-label="What do you want the tutor to do?" id="modes"></div>
         <p class="mode-help" id="modeHelp"></p>
-        <form class="row" id="form">
+        <form class="ask-row" id="form">
           <label for="input" class="sr-only" id="inputLabel">Your message</label>
           <textarea id="input" rows="1" maxlength="2000" autocomplete="off"></textarea>
-          <button class="btn btn-blue" id="send" type="submit">Ask</button>
+          <button class="send-btn" id="send" type="submit" aria-label="Ask"></button>
         </form>
       </div>
     </div>
+    <div class="drawer-scrim" id="historyScrim" hidden></div>
+    <nav class="drawer" id="historyDrawer" aria-labelledby="historyTitle" hidden></nav>
   </section>
 
-  <!-- Lecteur de chapitres -->
-  <section class="view" id="view-chapters" hidden><div class="wrap view-page" id="chaptersBox"></div></section>
+  <!-- Planning d'étude -->
+  <section class="view" id="view-planner" hidden><div id="plannerBox"></div></section>
 
-  <!-- Séquence guidée -->
+  <!-- Ma progression -->
+  <section class="view" id="view-progress" hidden><div id="progressBox"></div></section>
+
+  <!-- Séquence guidée (Unité 5) -->
   <section class="view" id="view-sequence" hidden><div class="wrap view-page" id="sequenceBox"></div></section>
 
-  <!-- Moi : compte, pack hors-ligne, modèle local, questions à l'enseignant -->
-  <section class="view" id="view-me" hidden><div class="wrap view-page" id="meBox"></div></section>
+  <!-- Moi : compte, langue, pack hors-ligne, modèle local, questions à l'enseignant -->
+  <section class="view" id="view-me" hidden><div id="meBox"></div></section>
 
   <!-- Espace enseignant / admin -->
   <section class="view" id="view-teacher" hidden><div class="wrap view-page" id="teacherBox"></div></section>
 </div>
 
 <nav class="tabbar" aria-label="Main" id="tabbar">
-  <div class="wrap">
-    <button class="tab" type="button" data-view="tutor" id="tab-tutor"></button>
+  <div class="tabbar-in">
+    <button class="tab" type="button" data-view="home" id="tab-home"></button>
     <button class="tab" type="button" data-view="chapters" id="tab-chapters"></button>
-    <button class="tab" type="button" data-view="sequence" id="tab-sequence"></button>
+    <button class="tab" type="button" data-view="tutor" id="tab-tutor"></button>
+    <button class="tab" type="button" data-view="planner" id="tab-planner"></button>
     <button class="tab" type="button" data-view="me" id="tab-me"></button>
     <button class="tab" type="button" data-view="teacher" id="tab-teacher" hidden></button>
   </div>

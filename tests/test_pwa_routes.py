@@ -139,8 +139,7 @@ def test_unit_illustrations_exist_are_lightweight_and_precached():
         assert 5 <= size_kb <= 50, f"{img.name} trop lourde ou vide ({size_kb:.1f} KB)"
         assert f"/web/units/unit-{unit}.jpg" in sw_text, f"{img.name} absente du précache SW"
     assert "/web/units/unit-" in app_js
-    assert "unit-grid" in styles_css
-    assert "#EEE9FC" in app_js and "#FCE8E3" in app_js
+    assert ".unit-card" in styles_css and ".activity" in styles_css
 
 
 def test_fonts_are_atkinson_for_text_and_lexend_for_titles_served_locally():
@@ -207,7 +206,61 @@ def test_tutor_screen_is_decluttered_like_the_mockup():
     assert "border-bottom-width: 4px" not in styles_css   # plus de relief « 3D »
     assert "box-shadow: 0 4px 0" not in styles_css
     assert "text-transform: uppercase" not in styles_css  # plus de majuscules criardes
-    assert "langGroup\").hidden" in app_js                # sélecteur d'en-tête seulement sur l'écran de connexion
-    assert "renderLanguagePicker" in app_js               # langue en tête de « Me »
+    assert 'id="langGroup"' not in index_html            # plus de sélecteur dans un en-tête global
+    assert "langMini()" in app_js                          # langue sur l'écran de connexion…
+    assert "renderLanguagePicker" in app_js               # … et dans « Me »
     buildmodes = app_js[app_js.index("function buildModes"):app_js.index("function themeList")]
     assert "icon(" not in buildmodes                      # modes : texte seul
+
+
+def test_v2_screens_follow_the_kora_journey_in_blue():
+    """Maquette v2 : barre du bas Accueil / Unités / Tuteur / Planning / Moi, accueil avec recherche et « Continue »,
+    page d'unité en leçons toutes ouvertes, lecture d'une leçon en plein écran, progression et planning."""
+    index_html = (WEB / "index.html").read_text(encoding="utf-8")
+    app_js = (WEB / "app.js").read_text(encoding="utf-8")
+    styles_css = (WEB / "styles.css").read_text(encoding="utf-8")
+    tabs = re.findall(r'data-view="(\w+)"', index_html)
+    assert tabs[:5] == ["home", "chapters", "tutor", "planner", "me"]
+    for view in ("home", "chapters", "tutor", "planner", "progress", "me"):
+        assert f'id="view-{view}"' in index_html
+    for fn in ("function renderHome", "function renderUnit", "function renderLesson", "function renderPlanner", "function renderProgress"):
+        assert fn in app_js
+    unit = app_js[app_js.index("async function renderUnit"):app_js.index("async function renderLesson")]
+    assert '"lock"' not in unit                            # aucune leçon verrouillée (liberté de l'utilisateur)
+    lesson = app_js[app_js.index("async function renderLesson"):]
+    lesson = lesson[:lesson.index("\n}\n")]
+    for key in ("lessonOf(", "doneNext", "notClear(", "inBook(", "setFocusMode(true)"):
+        assert key in lesson
+    assert "body.focus .tabbar" in styles_css             # pas de barre du bas pendant la lecture
+    assert "--blue: #1566C9" in styles_css and "--green: #22863A" in styles_css
+
+
+def test_tutor_history_drawer_with_confirmed_delete_and_undo():
+    """Historique comme dans une messagerie : bouton d'accès, conversations groupées par date, tout effacer
+    après confirmation, avec « Annuler » ; pas de confirm() du navigateur (il bloque la page)."""
+    index_html = (WEB / "index.html").read_text(encoding="utf-8")
+    app_js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert 'id="historyBtn"' in index_html and 'id="historyDrawer"' in index_html
+    drawer = app_js[app_js.index("function renderHistory"):app_js.index("// ---------- navigation ----------")]
+    assert "confirmDeleteAll" in drawer and "confirmSheet(" in drawer
+    assert "t().undo" in drawer and "run: () =>" in drawer
+    assert "window.confirm" not in drawer
+    assert '"today", "week", "earlier"' in drawer
+    assert "function loadConvs" in app_js and "-convs-" in app_js
+
+
+def test_sign_in_has_role_choice_and_password_eye():
+    app_js = (WEB / "app.js").read_text(encoding="utf-8")
+    auth = app_js[app_js.index("function renderAuth"):app_js.index("// ---------- chapitres : données")]
+    assert "whoAreYou" in auth and "teacherNoSignup" in auth
+    assert 'pass.type = shown ? "text" : "password"' in auth
+    assert '"aria-pressed"' in auth and "hidePassword" in auth and "showPassword" in auth
+
+
+def test_planner_reminders_are_local_and_exportable_to_the_phone_calendar():
+    app_js = (WEB / "app.js").read_text(encoding="utf-8")
+    sw_text = (WEB / "sw.js").read_text(encoding="utf-8")
+    planner = app_js[app_js.index("// ---------- planning d'étude"):app_js.index("// ---------- ma progression")]
+    assert "BEGIN:VCALENDAR" in planner and "BEGIN:VALARM" in planner and "text/calendar" in planner
+    assert "showNotification" in planner and "Notification.requestPermission" in planner
+    assert "notificationclick" in sw_text

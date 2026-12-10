@@ -139,6 +139,45 @@ const TEXT = {
     rebuilt: (n, c) => "Index rebuilt: " + n + " passages, " + c + " chapters.",
     staffOnly: "Only teachers and administrators can open this space.", needOnline: "This needs an internet connection.",
     loadFailed: "Could not load. Try again.",
+    // v2 : accueil, unités, leçons, historique, planning, progression
+    tabsV2: { home: "Home", chapters: "Units", tutor: "Tutor", planner: "Planner", me: "Me", teacher: "Teacher" },
+    findLesson: "Find your next lesson", searchAny: "Search any topic", seeAll: "See all", goBack: "Back",
+    lessonOf: (n, m) => "Lesson " + n + " of " + m, unitLessonOf: (u, n, m) => "Unit " + u + " · lesson " + n + " of " + m,
+    startTitle: "Start your first unit", startSub: "Open a unit, then read its lessons one by one.",
+    today: "Today", nothingToday: "Nothing planned today.", planSomething: "Plan a study time",
+    myUnits: "My units", allUnits: "All units", savedTab: "Saved offline", searchUnits: "Search all units",
+    inProgress: "In progress", notStarted: "Not started", completed: "Completed",
+    lessonsN: (n) => n + (n === 1 ? " lesson" : " lessons"), lessonsDone: (d, n) => d + " of " + n + " lessons",
+    finished: "Finished", noUnitsHere: "No units here yet.", noSavedUnits: "No units on this phone yet. Download them in Me.",
+    yourActivity: "Your activity",
+    lessonsTab: "Lessons", askTutorCard: (name) => "Ask the " + name + " tutor", askTutorSub: "Answers from your Student's Book, with the page",
+    readMin: (n) => n + " min read", aboutMin: (n) => "about " + n + " min", inBook: (book, p) => book + " · p. " + p,
+    backToUnit: (n) => "Back to unit " + n, previous: "Previous", doneNext: "Done · next lesson", doneLast: "Done · back to unit",
+    notClear: (name) => "Not clear? Ask " + name, notClearSub: "The tutor answers about this page", textSize: "Text size",
+    tutorName: (name) => name + " tutor", historyBtn: "Question history", yourQuestions: "Your questions", newQuestion: "New question",
+    closeHistory: "Close history", thisWeek: "This week", earlier: "Earlier", noSaved: "No questions saved.",
+    deleteAll: "Delete all questions", deleteTitle: "Delete all your questions?",
+    deleteBody: (n) => "Your " + n + (n === 1 ? " question" : " questions") + " and the tutor's answers will be removed from this phone. Your progress and saved chapters stay.",
+    cancel: "Cancel", deleteBtn: "Delete", historyDeleted: "Question history deleted", undo: "Undo",
+    noQuestionsYet: "No questions yet", askAnything: (name) => "Ask anything about your course. " + name + " answers from your Student's Book.",
+    planTitle: "Study plan", addReminder: "Add reminder", nothingDay: "Nothing planned for this day.",
+    reminderWhat: "What will you do?", kindRead: "Read a lesson", kindQuiz: "Quick check", kindTutor: "Practise with the tutor", kindOther: "Something else",
+    titleLabel: "What exactly? (optional)", dateLabel: "Day", timeLabel: "Time", saveReminder: "Save reminder", newReminder: "New reminder",
+    deleteReminder: "Delete", addToCalendar: "Add to my phone's calendar", reminderDone: "Mark as done", reminderUndone: "Mark as not done",
+    remindersNote: "Atelia reminds you while it is open on this phone. To be alerted when it is closed, add the reminder to your phone's calendar.",
+    reminderDue: (title) => "Time to study: " + title, reminderSaved: "Reminder saved.", reminderDeleted: "Reminder deleted.",
+    week: "Week",
+    progressTitle: "My progress", timeSpent: "Time spent", unitsFinished: "Units finished", questionsAsked: "Questions to the tutor",
+    daysInRowLabel: "Days in a row", unitActivity: "Unit activity", ofUnits: (d, n) => d + " of " + n,
+    hours: (m) => (m < 60 ? m + " min" : (Math.round(m / 6) / 10) + " hours"), noActivity: "Open a unit to see your progress here.",
+    student: "Student", teacherRole: "Teacher", adminRole: "Administrator", subjectRow: "Subject", myProgress: "My progress",
+    progressSub: (m, u) => (m < 60 ? m + " min" : (Math.round(m / 6) / 10) + " hours") + " · " + u + (u === 1 ? " unit finished" : " units finished"),
+    onThisPhone: "On this phone", onThisPhoneSub: (n) => (n ? n + " units saved" : "Nothing saved yet") + " · offline tutor",
+    howWorks: (name) => "How " + name + " works", howWorksSub: "Explain, Hint, Check and Practice", teacherQuestionsSub: "Your questions and the replies",
+    whoAreYou: "Who are you?", adapts: (name) => name + " adapts to the way you use it.",
+    welcomeBack: "Welcome back", createTitle: "Create your account", studentAccount: "Student account", teacherAccount: "Teacher account",
+    showPassword: "Show password", hidePassword: "Hide password", passVisible: "Your password is visible. Hide it if someone is next to you.",
+    passHint: "Tap the eye to check what you typed.", teacherNoSignup: "Teacher accounts are created by your school administrator.",
   },
   rw: {
     langName: "Ikinyarwanda", language: "Ururimi", aiBadgeTitle: "Ubwenge buhangano (AI)",
@@ -260,6 +299,44 @@ const TEXT = {
     rebuilt: (n, c) => "Ububiko bwongeye kubakwa: ibice " + n + ", imitwe " + c + ".",
     staffOnly: "Abarimu n'abayobozi ni bo bonyine bafungura uyu mwanya.", needOnline: "Ibi bikenera interineti.",
     loadFailed: "Ntibyashobotse. Ongera ugerageze.",
+    tabsV2: { home: "Ahabanza", chapters: "Imitwe", tutor: "Umufasha", planner: "Gahunda", me: "Njye", teacher: "Mwarimu" },
+    findLesson: "Shaka isomo rikurikira", searchAny: "Shakisha isomo", seeAll: "Reba byose", goBack: "Subira inyuma",
+    lessonOf: (n, m) => "Isomo " + n + " kuri " + m, unitLessonOf: (u, n, m) => "Umutwe " + u + " · isomo " + n + " kuri " + m,
+    startTitle: "Tangira umutwe wawe wa mbere", startSub: "Fungura umutwe, hanyuma usome amasomo yawo umwe ku wundi.",
+    today: "Uyu munsi", nothingToday: "Nta gahunda y'uyu munsi.", planSomething: "Tegura igihe cyo kwiga",
+    myUnits: "Imitwe yanjye", allUnits: "Imitwe yose", savedTab: "Iri kuri telefoni", searchUnits: "Shakisha mu mitwe yose",
+    inProgress: "Biri gukorwa", notStarted: "Bitaratangira", completed: "Byarangiye",
+    lessonsN: (n) => "Amasomo " + n, lessonsDone: (d, n) => d + " kuri " + n,
+    finished: "Byarangiye", noUnitsHere: "Nta mutwe uri hano.", noSavedUnits: "Nta mutwe uri kuri iyi telefoni. Uyibike muri «Njye».",
+    yourActivity: "Ibyo wakoze",
+    lessonsTab: "Amasomo", askTutorCard: (name) => "Baza umufasha " + name, askTutorSub: "Ibisubizo biva mu gitabo cyawe, n'urupapuro",
+    readMin: (n) => "Iminota " + n, aboutMin: (n) => "hafi iminota " + n, inBook: (book, p) => book + " · p. " + p,
+    backToUnit: (n) => "Subira ku mutwe " + n, previous: "Ibibanza", doneNext: "Byarangiye · irikurikira", doneLast: "Byarangiye · subira ku mutwe",
+    notClear: (name) => "Ntibyumvikana? Baza " + name, notClearSub: "Umufasha asubiza kuri uru rupapuro", textSize: "Ingano y'inyandiko",
+    tutorName: (name) => "Umufasha " + name, historyBtn: "Ibibazo wabajije", yourQuestions: "Ibibazo byawe", newQuestion: "Ikibazo gishya",
+    closeHistory: "Funga", thisWeek: "Iki cyumweru", earlier: "Mbere", noSaved: "Nta kibazo kibitswe.",
+    deleteAll: "Siba ibibazo byose", deleteTitle: "Usibe ibibazo byawe byose?",
+    deleteBody: (n) => "Ibibazo " + n + " n'ibisubizo by'umufasha bizavanwa kuri iyi telefoni. Ibyo wagezeho n'imitwe wabitse ntibivaho.",
+    cancel: "Reka", deleteBtn: "Siba", historyDeleted: "Ibibazo byasibwe", undo: "Garura",
+    noQuestionsYet: "Nta kibazo urabaza", askAnything: (name) => "Baza icyo ari cyo cyose ku isomo. " + name + " isubiza ivuye mu gitabo cyawe.",
+    planTitle: "Gahunda yo kwiga", addReminder: "Ongeraho kwibutsa", nothingDay: "Nta gahunda kuri uyu munsi.",
+    reminderWhat: "Uzakora iki?", kindRead: "Gusoma isomo", kindQuiz: "Isuzuma rito", kindTutor: "Imyitozo n'umufasha", kindOther: "Ikindi",
+    titleLabel: "Ni iki neza? (si ngombwa)", dateLabel: "Umunsi", timeLabel: "Isaha", saveReminder: "Bika", newReminder: "Kwibutsa gushya",
+    deleteReminder: "Siba", addToCalendar: "Shyira kuri kalendari ya telefoni", reminderDone: "Byakozwe", reminderUndone: "Ntibyakozwe",
+    remindersNote: "Atelia ikwibutsa iyo ifunguye kuri iyi telefoni. Kugira ngo wibutswe n'iyo ifunze, shyira kwibutsa kuri kalendari ya telefoni yawe.",
+    reminderDue: (title) => "Igihe cyo kwiga: " + title, reminderSaved: "Byabitswe.", reminderDeleted: "Byasibwe.",
+    week: "Icyumweru",
+    progressTitle: "Ibyo nagezeho", timeSpent: "Igihe wize", unitsFinished: "Imitwe warangije", questionsAsked: "Ibibazo wabajije",
+    daysInRowLabel: "Iminsi ikurikiranye", unitActivity: "Imitwe", ofUnits: (d, n) => d + " kuri " + n,
+    hours: (m) => (m < 60 ? "Iminota " + m : "Amasaha " + (Math.round(m / 6) / 10)), noActivity: "Fungura umutwe kugira ngo ubone ibyo wagezeho hano.",
+    student: "Umunyeshuri", teacherRole: "Mwarimu", adminRole: "Umuyobozi", subjectRow: "Isomo", myProgress: "Ibyo nagezeho",
+    progressSub: (m, u) => (m < 60 ? "Iminota " + m : "Amasaha " + (Math.round(m / 6) / 10)) + " · imitwe " + u + " yarangiye",
+    onThisPhone: "Kuri iyi telefoni", onThisPhoneSub: (n) => (n ? "Imitwe " + n + " yabitswe" : "Nta kirabikwa") + " · umufasha nta interineti",
+    howWorks: (name) => "Uko " + name + " ikora", howWorksSub: "Sobanura, Inama, Genzura n'Imyitozo", teacherQuestionsSub: "Ibibazo byawe n'ibisubizo",
+    whoAreYou: "Uri nde?", adapts: (name) => name + " ihinduka bitewe n'uko uyikoresha.",
+    welcomeBack: "Murakaza neza", createTitle: "Fungura konti yawe", studentAccount: "Konti y'umunyeshuri", teacherAccount: "Konti ya mwarimu",
+    showPassword: "Erekana ijambo ry'ibanga", hidePassword: "Hisha ijambo ry'ibanga", passVisible: "Ijambo ry'ibanga riragaragara. Rihishe niba hari umuntu iruhande rwawe.",
+    passHint: "Kanda ku jisho urebe ibyo wanditse.", teacherNoSignup: "Konti z'abarimu zifungurwa n'umuyobozi w'ishuri.",
   },
 };
 
@@ -281,6 +358,25 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   minus: '<path d="M5 12h14"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   contrast: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',
+  home: '<path d="M4 11l8-7 8 7v8.5c0 .8-.7 1.5-1.5 1.5H15v-6h-6v6H5.5c-.8 0-1.5-.7-1.5-1.5z"/>',
+  book: '<path d="M3 18V5.5C3 4.7 3.7 4 4.5 4H12v15H4.5c-.8 0-1.5.5-1.5 1.2M21 18V5.5c0-.8-.7-1.5-1.5-1.5H12v15h7.5c.8 0 1.5.5 1.5 1.2"/>',
+  alarm: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M4 5l3-2.5M20 5l-3-2.5"/>',
+  history: '<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4.5V8H7"/><path d="M12 8v4.5l3 1.8"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
+  send: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
+  chevR: '<path d="M9 5l7 7-7 7"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M3 3l18 18M10.6 6c.5-.1.9-.1 1.4-.1 6 0 9.5 6.1 9.5 6.1a17 17 0 0 1-3 3.6M6.6 7.4A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  time: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',
+  file: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/>',
+  calendar: '<rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6 0-3.2 2.3-5 3.6-7.6.4 1.6 1.2 2.6 2.4 3.1C11.6 7.3 13 5 15.5 3c-.4 3 .7 4.9 1.8 6.6.8 1.3 1.2 2.6 1.2 4.4 0 4-2.6 7-6.5 7z"/>',
 };
 function icon(name, size = 22, width = 2.4) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -304,9 +400,9 @@ let unite = null;
 let messages = [];   // {role, content, mode, sources?, found?, after?, orig?, simple?, offline?}
 let busy = false;
 let storageKey = "atelia-chat";
-let progress = { xp: 0, streak: 0, lastDay: "", today: 0 };
+let progress = { xp: 0, streak: 0, lastDay: "", today: 0, minutes: 0, questions: 0 };
 let session = null;  // {token, user, exp}
-let currentView = "tutor";
+let currentView = "home";
 let online = navigator.onLine !== false;
 let offlineGrace = false;
 let pack = null;     // pack hors-ligne en mémoire
@@ -318,7 +414,35 @@ const t = () => TEXT[lang];
 function readJSON(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
 function writeJSON(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* stockage coupé */ } }
 function removeKey(key) { try { localStorage.removeItem(key); } catch { /* stockage coupé */ } }
-const saveChat = () => writeJSON(storageKey, messages.slice(-30));
+// Conversations du tuteur : plusieurs fils gardés sur le téléphone, retrouvés dans l'historique.
+let convs = [];      // [{id, title, unite, updated, messages}]
+let convId = null;
+const convKey = () => storageKey + "-convs-" + (session?.user?.username || "guest");
+function saveChat() {
+  if (!messages.length) return;
+  let c = convs.find((x) => x.id === convId);
+  if (!c) { c = { id: String(Date.now()), title: "", unite, updated: Date.now(), messages: [] }; convId = c.id; convs.unshift(c); }
+  c.messages = messages.slice(-30);
+  const firstQ = messages.find((m) => m.role === "user");
+  c.title = String(firstQ ? (firstQ.orig || firstQ.content) : "").slice(0, 80);
+  c.unite = unite;
+  c.updated = Date.now();
+  convs.sort((x, y) => y.updated - x.updated);
+  convs = convs.slice(0, 50);
+  writeJSON(convKey(), convs);
+  writeJSON(convKey() + "-current", convId);
+}
+function loadConvs() {
+  convs = readJSON(convKey(), []);
+  if (!Array.isArray(convs)) convs = [];
+  const old = readJSON(storageKey, null); // version précédente : un seul fil, gardé comme première conversation
+  if (Array.isArray(old) && old.length && !convs.length) { messages = old; convId = null; saveChat(); }
+  removeKey(storageKey);
+  convId = readJSON(convKey() + "-current", null);
+  const c = convs.find((x) => x.id === convId);
+  messages = c ? c.messages || [] : [];
+  if (!c) convId = null;
+}
 
 // IndexedDB : le pack de chapitres (≈ 1 Mo) et la séquence guidée, pour le hors-ligne.
 const idb = {
@@ -350,7 +474,7 @@ const idb = {
 
 function dayKey(d = new Date()) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
 function loadProgress() {
-  progress = Object.assign({ xp: 0, streak: 0, lastDay: "", today: 0 }, readJSON("atelia-progress", {}));
+  progress = Object.assign({ xp: 0, streak: 0, lastDay: "", today: 0, minutes: 0, questions: 0 }, readJSON("atelia-progress", {}));
   const yesterday = dayKey(new Date(Date.now() - 864e5));
   if (progress.lastDay !== dayKey()) {
     progress.today = 0;
@@ -437,10 +561,13 @@ const present = (c) => c !== null && c !== undefined && c !== false;
 function fill(node, ...children) { node.replaceChildren(...children.filter(present)); }
 function add(node, ...children) { node.append(...children.filter(present)); }
 
-function toast(text) {
-  const node = el("div", { class: "toast", role: "status", text });
+// Message bref en bas de l'écran ; avec action, un bouton (« Annuler ») reste 8 secondes.
+function toast(text, action = null) {
+  document.querySelectorAll(".toast").forEach((n) => n.remove());
+  const node = el("div", { class: "toast", role: "status" }, [el("span", { text }),
+    action ? el("button", { type: "button", text: action.label, onclick: () => { node.remove(); action.run(); } }) : null]);
   document.body.append(node);
-  setTimeout(() => node.remove(), 3500);
+  setTimeout(() => node.remove(), action ? 8000 : 3500);
 }
 
 function formatDate(value) {
@@ -870,6 +997,8 @@ async function send(text, opts = {}) {
   messages.push(userMsg);
   thread.append(renderMessage(userMsg, messages.length - 1));
   saveChat();
+  progress.questions = (progress.questions || 0) + 1;
+  writeJSON("atelia-progress", progress);
   if (!opts.label) { input.value = ""; autosize(); }
   await request(question, askedMode, history, opts.style || null);
 }
@@ -947,33 +1076,139 @@ input.addEventListener("keydown", (e) => {
 });
 form.addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
 
-$("newChat").addEventListener("click", () => {
+// ---------- historique des conversations du tuteur ----------
+function startNewConversation() {
   if (busy) return;
   messages = [];
-  removeKey(storageKey);
+  convId = null;
+  writeJSON(convKey() + "-current", null);
   setMode("explication");
   renderAll();
-  input.focus();
+}
+$("newChat").addEventListener("click", () => { startNewConversation(); input.focus(); });
+
+function dayGroup(ts) {
+  const d = new Date(ts), now = new Date();
+  if (dayKey(d) === dayKey(now)) return "today";
+  return now - d < 7 * 864e5 ? "week" : "earlier";
+}
+function convMeta(c) {
+  const d = new Date(c.updated);
+  const when = dayGroup(c.updated) === "today"
+    ? d.toLocaleTimeString(lang === "rw" ? "rw-RW" : "en-GB", { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString(lang === "rw" ? "rw-RW" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
+  return (c.unite ? t().unitShort(c.unite) + " · " : "") + when;
+}
+let drawerOpener = null;
+function openHistory() {
+  drawerOpener = document.activeElement;
+  renderHistory();
+  $("historyDrawer").hidden = false;
+  $("historyScrim").hidden = false;
+  $("historyDrawer").querySelector("button")?.focus();
+}
+function closeHistory() {
+  $("historyDrawer").hidden = true;
+  $("historyScrim").hidden = true;
+  (drawerOpener || $("historyBtn")).focus?.();
+}
+function renderHistory() {
+  const groups = { today: [], week: [], earlier: [] };
+  for (const c of convs) groups[dayGroup(c.updated)].push(c);
+  const labels = { today: t().today, week: t().thisWeek, earlier: t().earlier };
+  const list = el("div", { class: "drawer-list" });
+  for (const g of ["today", "week", "earlier"]) {
+    if (!groups[g].length) continue;
+    list.append(el("span", { class: "drawer-group", text: labels[g] }));
+    for (const c of groups[g]) {
+      list.append(el("button", { class: "conv", type: "button", "aria-current": String(c.id === convId), onclick: () => {
+        if (busy) return;
+        convId = c.id; messages = c.messages || []; unite = c.unite ?? unite;
+        writeJSON(convKey() + "-current", convId);
+        buildChapterSelect(); renderAll(); closeHistory(); scrollToEnd();
+      } }, [el("b", { text: c.title || t().newQuestion }), el("small", { text: convMeta(c) })]));
+    }
+  }
+  if (!convs.length) list.append(el("p", { class: "muted", style: "padding: 12px", text: t().noSaved }));
+  fill($("historyDrawer"),
+    el("div", { class: "drawer-head" }, [
+      el("h2", { id: "historyTitle", text: t().yourQuestions }),
+      el("button", { class: "round-btn", type: "button", "aria-label": t().closeHistory, onclick: closeHistory }, icon("x", 20, 2.2)),
+    ]),
+    el("button", { class: "btn btn-blue new-q", type: "button", onclick: () => { startNewConversation(); closeHistory(); input.focus(); } },
+      [icon("plus", 20, 2.4), el("span", { text: t().newQuestion })]),
+    list,
+    convs.length ? el("button", { class: "danger", type: "button", onclick: confirmDeleteAll }, [icon("trash", 20, 2), el("span", { text: t().deleteAll })]) : null,
+  );
+}
+$("historyBtn").addEventListener("click", openHistory);
+$("historyScrim").addEventListener("click", closeHistory);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const sheet = document.querySelector(".sheet-scrim");
+  if (sheet) { sheet.remove(); return; }
+  if (!$("historyDrawer").hidden) closeHistory();
 });
 
+// Fenêtre de confirmation en bas de l'écran (pas de confirm() du navigateur : il bloque la page).
+function confirmSheet({ title, body, ok, danger = true, onOk }) {
+  const opener = document.activeElement;
+  const close = () => { scrim.remove(); opener?.focus?.(); };
+  const okBtn = el("button", { class: danger ? "btn btn-danger" : "btn btn-blue", type: "button", text: ok, onclick: () => { close(); onOk(); } });
+  const sheet = el("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "sheetTitle" }, [
+    danger ? el("span", { class: "warn-icon" }, icon("trash", 22, 2)) : null,
+    el("h2", { id: "sheetTitle", text: title }),
+    body ? el("p", { text: body }) : null,
+    el("div", { class: "row2" }, [el("button", { class: "btn btn-soft", type: "button", text: t().cancel, onclick: close }), okBtn]),
+  ]);
+  const scrim = el("div", { class: "sheet-scrim", onclick: (e) => { if (e.target === scrim) close(); } }, sheet);
+  document.body.append(scrim);
+  okBtn.focus();
+}
+
+function confirmDeleteAll() {
+  const count = convs.reduce((n, c) => n + (c.messages || []).filter((m) => m.role === "user").length, 0);
+  confirmSheet({ title: t().deleteTitle, body: t().deleteBody(count), ok: t().deleteBtn, onOk: () => {
+    const before = { convs, convId, messages };
+    convs = []; convId = null; messages = [];
+    removeKey(convKey()); removeKey(convKey() + "-current");
+    renderAll(); closeHistory();
+    toast(t().historyDeleted, { label: t().undo, run: () => {
+      ({ convs, convId, messages } = before);
+      writeJSON(convKey(), convs); writeJSON(convKey() + "-current", convId);
+      renderAll();
+    } });
+  } });
+}
+
 // ---------- navigation ----------
-const TAB_ICONS = { tutor: "chat", chapters: "explication", sequence: "path", me: "user", teacher: "teacher" };
+const TAB_ICONS = { home: "home", chapters: "book", tutor: "chat", planner: "alarm", me: "user", teacher: "teacher" };
+const VIEWS = ["auth", "home", "chapters", "tutor", "planner", "progress", "sequence", "me", "teacher"];
+const TAB_OF = { progress: "me", sequence: "chapters" };
 function updateTabs() {
+  const active = TAB_OF[currentView] || currentView;
   for (const name of Object.keys(TAB_ICONS)) {
     const b = $("tab-" + name);
-    b.replaceChildren(icon(TAB_ICONS[name], 22, 2.4), el("span", { text: t().tabs[name] }));
-    b.setAttribute("aria-current", currentView === name ? "page" : "false");
+    b.replaceChildren(icon(TAB_ICONS[name], 22, 2.2), el("span", { text: t().tabsV2[name] }));
+    b.setAttribute("aria-label", t().tabsV2[name]);
+    if (active === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   }
   $("tab-teacher").hidden = !isStaff();
   $("tabbar").hidden = currentView === "auth";
 }
 
+function setFocusMode(on) { document.body.classList.toggle("focus", !!on); }
+
 function showView(name) {
+  if (name === "chapters" && currentView === "chapters") { openUnit = null; openLesson = null; }
   currentView = name;
-  $("langGroup").hidden = name !== "auth";
-  for (const v of ["auth", "tutor", "chapters", "sequence", "me", "teacher"]) $("view-" + v).hidden = v !== name;
+  setFocusMode(false);
+  for (const v of VIEWS) $("view-" + v).hidden = v !== name;
   updateTabs();
+  if (name === "home") renderHome();
   if (name === "chapters") renderChapters();
+  if (name === "planner") renderPlanner();
+  if (name === "progress") renderProgress();
   if (name === "sequence") renderSequence();
   if (name === "me") renderMe();
   if (name === "teacher") renderTeacher();
@@ -985,58 +1220,111 @@ function showNotice(text) { notice.textContent = text || ""; notice.hidden = !te
 
 function applyLanguage() {
   document.documentElement.lang = lang === "rw" ? "rw" : "en";
-  for (const b of document.querySelectorAll("#langGroup button")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
-  $("aiBadge").title = t().aiBadgeTitle;
+  const name = config.app_name || "Atelia";
   $("chapterLabel").textContent = t().chapterLabel;
-  $("newChat").setAttribute("aria-label", t().newChat); $("newChat").title = t().newChat;
-  $("send").textContent = t().ask;
+  fill($("historyBtn"), icon("history", 20, 2.2)); $("historyBtn").setAttribute("aria-label", t().historyBtn);
+  fill($("newChat"), icon("plus", 20, 2.4)); $("newChat").setAttribute("aria-label", t().newQuestion); $("newChat").title = t().newQuestion;
+  fill($("send"), icon("send", 20, 2.4)); $("send").setAttribute("aria-label", t().ask);
+  $("tutorName").textContent = t().tutorName(name);
   $("inputLabel").textContent = t().yourMessage;
-  if ($("tutorSmallPrint")) $("tutorSmallPrint").textContent = t().smallPrintShort(config.app_name || "Atelia");
+  $("tutorSmallPrint").textContent = t().smallPrintShort(name);
   setOnline(online);
   buildModes();
   setMode(mode, afterPractice);
   buildChapterSelect();
-  showProgress(false);
   renderAll();
   if (offlineGrace) showNotice(t().offlineGrace);
-  showView(currentView);
+  if (currentView === "auth") renderAuth(); else showView(currentView);
 }
-for (const b of document.querySelectorAll("#langGroup button")) {
-  b.addEventListener("click", () => { lang = b.dataset.lang; writeJSON("atelia-lang", lang); applyLanguage(); });
+function setLang(code) { lang = code; writeJSON("atelia-lang", lang); applyLanguage(); }
+function langMini() {
+  return el("div", { class: "lang-mini", role: "group", "aria-label": t().language }, [["en", "English"], ["rw", "Ikinyarwanda"]].map(([code, label]) =>
+    el("button", { type: "button", "aria-pressed": String(lang === code), text: label, onclick: () => setLang(code) })));
 }
 
-// ---------- connexion / inscription par pseudonyme ----------
+// petits dessins discrets dans les bandeaux bleus
+function doodles(spots) {
+  return spots.map(([name, style, size]) => el("span", { class: "doodle", style, "aria-hidden": "true" }, icon(name, size, 1.6)));
+}
+function unitImg(u, title, eager = false) {
+  const m = unitMeta(u);
+  const img = el("img", { src: m.img || ("/web/units/unit-" + u + ".jpg"), alt: "", loading: eager ? "eager" : "lazy", decoding: "async" });
+  img.addEventListener("error", () => img.replaceWith(el("span", { class: img.className + " img-fallback", text: String(u) })), { once: true });
+  return img;
+}
+function ring(pct, color) {
+  const r = 18, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 46 46"); s.setAttribute("width", "46"); s.setAttribute("height", "46"); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = `<circle cx="23" cy="23" r="${r}" fill="none" stroke="#E1E7EF" stroke-width="4"/><circle cx="23" cy="23" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 23 23)"/>`;
+  return el("span", { class: "ring" }, [s, el("span", { style: "color:" + color, text: pct + "%" })]);
+}
+const sectionHead = (title, linkText, onclick) => el("div", { class: "section-head" }, [el("h2", { text: title }),
+  linkText ? el("button", { class: "link", type: "button", text: linkText, onclick }) : null]);
+
+// ---------- connexion : rôle, puis pseudonyme et mot de passe ----------
 let authMode = "login";
+let authStep = readJSON("atelia-auth-role", null) ? "form" : "role";
+let authRole = readJSON("atelia-auth-role", "student");
 function showAuth() {
   offlineGrace = false;
   currentView = "auth";
-  $("langGroup").hidden = false;
-  for (const v of ["auth", "tutor", "chapters", "sequence", "me", "teacher"]) $("view-" + v).hidden = v !== "auth";
+  setFocusMode(false);
+  for (const v of VIEWS) $("view-" + v).hidden = v !== "auth";
   updateTabs();
   renderAuth();
 }
 
 function renderAuth() {
   const box = $("authBox");
+  const name = config.app_name || "Atelia";
+  if (authStep === "role") {
+    const pick = (role) => { authRole = role; writeJSON("atelia-auth-role", role); authMode = "login"; authStep = "form"; renderAuth(); };
+    fill(box, el("div", { class: "wrap role-screen" }, [
+      el("img", { class: "logo", src: "/web/icons/icon-192.png", alt: name }),
+      el("h1", { text: t().whoAreYou }),
+      el("p", { text: t().adapts(name) }),
+      el("button", { class: "role-btn student", type: "button", text: t().student, onclick: () => pick("student") }),
+      el("button", { class: "role-btn teacher", type: "button", text: t().teacherRole, onclick: () => pick("teacher") }),
+      langMini(),
+    ]));
+    return;
+  }
+  if (authRole === "teacher") authMode = "login";
   const err = el("p", { class: "form-error", role: "alert", hidden: true });
   const fail = (text) => { err.textContent = text; err.hidden = false; };
-  const user = el("input", { type: "text", id: "authUser", autocomplete: "username", required: true, maxlength: "32", autocapitalize: "none", spellcheck: "false" });
+  const user = el("input", { type: "text", id: "authUser", autocomplete: "username", required: true, maxlength: "32", autocapitalize: "none", spellcheck: "false", placeholder: "kagabo_s6" });
   const pass = el("input", { type: "password", id: "authPass", autocomplete: authMode === "login" ? "current-password" : "new-password", required: true, maxlength: "128" });
+  const passHint = el("span", { class: "hint", id: "passHint", text: t().passHint });
+  const eyeBtn = el("button", { class: "eye", type: "button", "aria-pressed": "false", "aria-controls": "authPass", "aria-label": t().showPassword });
+  const setEye = (shown) => {
+    pass.type = shown ? "text" : "password";
+    eyeBtn.setAttribute("aria-pressed", String(shown));
+    eyeBtn.setAttribute("aria-label", shown ? t().hidePassword : t().showPassword);
+    fill(eyeBtn, icon(shown ? "eyeoff" : "eye", 22, 2));
+    passHint.textContent = shown ? t().passVisible : t().passHint;
+  };
+  eyeBtn.addEventListener("click", () => setEye(pass.type === "password"));
+  setEye(false);
+  pass.setAttribute("aria-describedby", "passHint");
   const email = el("input", { type: "email", id: "authEmail", autocomplete: "email" });
   const submit = el("button", { class: "btn btn-blue btn-block", type: "submit", text: authMode === "login" ? t().signIn : t().signUp });
-  const formEl = el("form", { class: "card panel", novalidate: true }, [
-    el("div", { class: "seg", role: "group" }, [
-      el("button", { type: "button", "aria-pressed": String(authMode === "login"), text: t().signIn, onclick: () => { authMode = "login"; renderAuth(); } }),
-      config.allow_self_register !== false ? el("button", { type: "button", "aria-pressed": String(authMode === "register"), text: t().signUp,
-        onclick: () => { authMode = "register"; renderAuth(); } }) : null,
-    ]),
+  const canRegister = authRole === "student" && config.allow_self_register !== false;
+  const formEl = el("form", { class: "card auth-card", novalidate: true }, [
     el("div", { class: "field" }, [el("label", { for: "authUser", text: t().username }),
       authMode === "register" ? el("p", { class: "hint", text: t().usernameHint }) : null, user]),
     el("div", { class: "field" }, [el("label", { for: "authPass", text: t().password }),
-      authMode === "register" ? el("p", { class: "hint", text: t().passwordHint }) : null, pass]),
+      authMode === "register" ? el("p", { class: "hint", text: t().passwordHint }) : null,
+      el("div", { class: "pass-box" }, [pass, eyeBtn]), passHint]),
     authMode === "register" ? el("div", { class: "field" }, [el("label", { for: "authEmail", text: t().email }), email]) : null,
     err,
     submit,
+    canRegister
+      ? el("p", { class: "muted", style: "margin:0;text-align:center;font-size:15px" }, [
+          document.createTextNode((authMode === "login" ? t().noAccountYet : t().haveAccount) + " "),
+          el("button", { class: "link-btn", type: "button", style: "color:var(--blue-ink);font-weight:700", text: authMode === "login" ? t().signUp : t().signIn,
+            onclick: () => { authMode = authMode === "login" ? "register" : "login"; renderAuth(); } })])
+      : (authRole === "teacher" ? el("p", { class: "muted", style: "margin:0;text-align:center;font-size:14px", text: t().teacherNoSignup }) : null),
   ]);
   formEl.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1052,7 +1340,9 @@ function renderAuth() {
       saveSession(r.data);
       offlineGrace = false;
       showNotice("");
-      showView("tutor");
+      loadConvs();
+      renderAll();
+      showView("home");
     } catch {
       fail(t().authNoNetwork);
     } finally {
@@ -1060,22 +1350,30 @@ function renderAuth() {
     }
   });
   fill(box,
-    el("div", { class: "intro" }, [
-      logoAvatar(),
-      el("div", { class: "card bubble-say", text: t().greeting(config.app_name || "Atelia") }),
+    el("section", { class: "hero auth-hero on-blue" }, [
+      el("div", { class: "wrap" }, [
+        el("div", { class: "hero-top" }, [el("button", { class: "round-btn on-blue", type: "button", "aria-label": t().goBack,
+          onclick: () => { authStep = "role"; renderAuth(); } }, icon("back", 20, 2.4))]),
+        el("img", { class: "logo", src: "/web/icons/icon-192.png", alt: "" }),
+        el("h1", { text: authMode === "login" ? t().welcomeBack : t().createTitle }),
+        el("p", { text: authRole === "teacher" ? t().teacherAccount : t().studentAccount }),
+        langMini(),
+      ]),
     ]),
-    el("p", { class: "lead muted", text: t().authLead }),
-    formEl,
-    !online && pack ? el("button", { class: "btn btn-white btn-block", type: "button", text: t().continueOffline,
-      onclick: () => { offlineGrace = true; showNotice(t().offlineGrace); showView("tutor"); } }) : null,
-    el("p", { class: "small-print", text: t().smallPrint(config.app_name || "Atelia") }),
+    el("div", { class: "wrap", style: "display:flex;flex-direction:column;gap:14px;padding-bottom:28px;max-width:480px" }, [
+      formEl,
+      !online && pack ? el("button", { class: "btn btn-white btn-block", type: "button", text: t().continueOffline,
+        onclick: () => { offlineGrace = true; showNotice(t().offlineGrace); showView("home"); } }) : null,
+      el("p", { class: "small-print", text: t().smallPrint(name) }),
+    ]),
   );
 }
 
-// ---------- lecteur de chapitres ----------
+// ---------- chapitres : données, progression, recherche ----------
 let chaptersList = null;     // [{unite, theme, sections, summary_en, ...}]
 let chaptersEngine = null;   // recherche dans les sections des chapitres affichés
 let openUnit = null;
+let openLesson = null;       // id de la section lue
 let readerScale = Number(readJSON("atelia-reader-scale", 1)) || 1;
 let highContrast = !!readJSON("atelia-contrast", false);
 function applyReaderPrefs() {
@@ -1117,17 +1415,6 @@ function readerTools() {
   ]);
 }
 
-function searchBox(label, onResults) {
-  const inputEl = el("input", { type: "search", placeholder: label, "aria-label": label, enterkeyhint: "search" });
-  const results = el("div", { class: "search-results", "aria-live": "polite" });
-  let timer = null;
-  inputEl.addEventListener("input", () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => onResults(inputEl.value, results), 150);
-  });
-  return el("div", { class: "field" }, [el("div", { class: "row" }, [inputEl]), results]);
-}
-
 function renderSearchHits(query, results, unitFilter) {
   results.replaceChildren();
   if (!query.trim() || !chaptersEngine) return;
@@ -1136,111 +1423,172 @@ function renderSearchHits(query, results, unitFilter) {
   if (!hits.length) { results.append(el("p", { class: "muted", text: t().noResults })); return; }
   for (const h of hits.slice(0, 8)) {
     results.append(el("button", { class: "card search-hit", type: "button", onclick: () => openChapter(h.unite, h.section_id) }, [
-      el("span", { class: "where", text: h.theme + " · " + h.title + (h.page ? " · p. " + h.page : "") }),
+      el("span", { class: "where", text: cleanUnitTheme(h.theme) + " · " + h.title + (h.page ? " · p. " + h.page : "") }),
       el("span", { class: "snip", text: h.snippet }),
     ]));
   }
 }
-
-function unitImage(u, title, eager = false) {
-  const m = unitMeta(u);
-  const src = m.img || ("/web/units/unit-" + u + ".jpg");
-  const img = el("img", { src, alt: title || t().unitShort(u), loading: eager ? "eager" : "lazy", decoding: "async" });
-  img.addEventListener("error", () => {
-    img.replaceWith(el("span", { class: "unit-no-lg", text: t().unitShort(u) }));
-  }, { once: true });
-  return img;
+function searchInput(cls, label, results, unitFilter = null) {
+  const inputEl = el("input", { type: "search", placeholder: label, "aria-label": label, enterkeyhint: "search" });
+  let timer = null;
+  inputEl.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => renderSearchHits(inputEl.value, results, unitFilter), 150); });
+  return el("label", { class: cls }, [icon("search", 20, 2.2), inputEl]);
 }
 
 const readSectionsSet = (u) => new Set(readJSON("atelia-read-unit-" + u, []));
 function markSectionRead(u, secId) {
   const arr = readJSON("atelia-read-unit-" + u, []);
-  if (!arr.includes(secId)) {
-    arr.push(secId);
-    writeJSON("atelia-read-unit-" + u, arr);
-  }
+  if (!arr.includes(secId)) { arr.push(secId); writeJSON("atelia-read-unit-" + u, arr); }
 }
+function unitProgress(ch) {
+  const secs = ch.sections || [];
+  const read = readSectionsSet(ch.unite);
+  const done = secs.filter((s) => read.has(s.id)).length;
+  return { done, total: secs.length, pct: secs.length ? Math.round(done / secs.length * 100) : 0 };
+}
+const unitStatus = (p) => (p.total && p.done === p.total ? "completed" : p.done ? "progress" : "new");
 
-// Dernière unité ouverte, par élève : un téléphone partagé ne montre pas la progression d'un autre.
+// Dernière leçon ouverte, par élève : un téléphone partagé ne montre pas la progression d'un autre.
 const lastUnitKey = () => "atelia-last-unit-" + (session?.user?.username || "guest");
+const lastLessonKey = () => "atelia-last-lesson-" + (session?.user?.username || "guest");
+const firstSentence = (text) => { const s = cleanExtract(text || "").replace(/^(UNIT\s*\d+\s*)/i, ""); const m = s.match(/^.{20,180}?[.!?](\s|$)/); return m ? m[0].trim() : s.slice(0, 140); };
+const readMinutes = (sec) => Math.max(1, Math.round(String(sec.content_en || "").split(/\s+/).length / 180));
 
-function renderContinueHero(chapters, saved) {
-  const lastU = readJSON(lastUnitKey(), null);
+// ---------- accueil ----------
+function continueCard() {
+  const last = readJSON(lastLessonKey(), null);
+  const lastU = last?.u ?? readJSON(lastUnitKey(), null);
   // Seulement quand l'élève a déjà ouvert une unité : rien à « continuer » avant.
-  const heroCh = lastU == null ? null : chapters.find((c) => c.unite === lastU);
-  if (!heroCh) return null;
-  const meta = unitMeta(heroCh.unite);
-  const title = cleanUnitTheme(heroCh.theme);
-  const card = el("button", { class: "card hero-continue", type: "button", onclick: () => openChapter(heroCh.unite) }, [
-    el("div", { class: "hero-thumb" }, [unitImage(heroCh.unite, title, true)]),
-    el("div", { class: "hero-body" }, [
-      el("span", { class: "hero-kicker", text: t().unitShort(heroCh.unite) + " · " + (saved.has(heroCh.unite) ? t().savedOffline : t().onlineOnly) }),
-      el("span", { class: "hero-title", text: title }),
-      el("span", { class: "hero-sub", text: t().pickUp }),
+  const ch = lastU == null ? null : (chaptersList || []).find((c) => c.unite === lastU);
+  if (!ch) return null;
+  const secs = ch.sections || [];
+  const idx = last ? secs.findIndex((s) => s.id === last.sec) : -1;
+  const title = idx >= 0 ? secs[idx].title.replace(/^[\d.]+\s*/, "") : cleanUnitTheme(ch.theme);
+  const sub = idx >= 0 ? t().unitLessonOf(ch.unite, idx + 1, secs.length) : t().unitShort(ch.unite);
+  return el("button", { class: "continue-card", type: "button", onclick: () => openChapter(ch.unite, idx >= 0 ? secs[idx].id : null) }, [
+    unitImg(ch.unite, "", true),
+    el("span", { class: "tag", text: t().continueLabel }),
+    el("span", { class: "bar" }, [
+      el("span", {}, [el("b", { text: title }), el("small", { text: sub })]),
+      el("span", { class: "play-dot", "aria-hidden": "true" }, icon("play", 16)),
     ]),
-    el("span", { class: "hero-cta", text: t().continueLabel + " →" }),
   ]);
-  card.style.setProperty("--unit-bg", meta.bg);
-  card.style.setProperty("--unit-fg", meta.fg);
-  return card;
+}
+function unitCard(ch) {
+  const p = unitProgress(ch);
+  const st = unitStatus(p);
+  return el("button", { class: "card unit-card", type: "button", onclick: () => openChapter(ch.unite) }, [
+    unitImg(ch.unite, "", ch.unite <= 3),
+    el("span", { class: "txt" }, [
+      el("span", { class: "no", text: t().unitShort(ch.unite) }),
+      el("span", { class: "unit-title", text: cleanUnitTheme(ch.theme) }),
+      el("span", { class: "meta" }, [
+        el("span", { text: st === "new" ? t().lessonsN(p.total) : t().lessonsDone(p.done, p.total) }),
+        st === "completed" ? el("span", { class: "badge", text: t().finished }) : st === "progress" ? el("span", { class: "badge", text: t().continueLabel }) : null,
+      ]),
+    ]),
+  ]);
 }
 
-async function renderChapters() {
-  const box = $("chaptersBox");
-  if (openUnit != null) { renderReader(); return; }
-  fill(box, el("h1", { text: t().chaptersTitle }), el("p", { class: "lead", text: t().loading }));
+async function renderHome() {
+  const box = $("homeBox");
+  const name = config.app_name || "Atelia";
+  const results = el("div", { class: "search-results", "aria-live": "polite" });
+  const hero = el("section", { class: "hero" }, [
+    ...doodles([["target", "right: 22px; top: 22px", 24], ["bulb", "right: 74px; top: 12px", 20]]),
+    el("div", { class: "wrap" }, [
+      el("div", { class: "hero-top" }, [el("span", { class: "hero-brand" }, [el("img", { src: "/web/icons/icon-192.png", alt: "" }), el("span", { text: name })])]),
+      el("h1", { class: "hero-title-big", text: t().findLesson }),
+      searchInput("hero-search", t().searchAny, results),
+    ]),
+  ]);
+  fill(box, hero, el("div", { class: "wrap page-body overlap" }, [el("p", { class: "muted", text: t().loading })]));
   await loadChapters();
-  if (openUnit != null) return;
+  if (currentView !== "home") return;
+  const body = el("div", { class: "wrap page-body overlap" });
+  body.append(results);
   if (!chaptersList || !chaptersList.length) {
-    fill(box, el("h1", { text: t().chaptersTitle }), el("p", { class: "lead", text: t().chaptersUnavailable }));
+    body.append(el("div", { class: "card panel" }, el("p", { class: "muted", style: "margin:0", text: t().chaptersUnavailable })));
+  } else {
+    body.append(continueCard() || el("button", { class: "card start-card", type: "button", onclick: () => openChapter(chaptersList[0].unite) }, [
+      unitImg(chaptersList[0].unite, "", true),
+      el("span", { class: "txt", style: "flex:1;display:flex;flex-direction:column;gap:2px" }, [el("b", { text: t().startTitle }), el("small", { class: "muted", text: t().startSub })]),
+      el("span", { class: "play-dot", "aria-hidden": "true" }, icon("play", 16)),
+    ]));
+    const order = [...chaptersList].sort((a, b) => {
+      const sa = unitStatus(unitProgress(a)), sb = unitStatus(unitProgress(b));
+      const rank = { progress: 0, new: 1, completed: 2 };
+      return rank[sa] - rank[sb] || a.unite - b.unite;
+    });
+    body.append(sectionHead(t().yourUnits(chaptersList.length), t().seeAll, () => showView("chapters")),
+      el("div", { class: "scroller" }, order.map(unitCard)));
+  }
+  const todays = planItems().filter((r) => r.date === isoDay(new Date())).sort((a, b) => a.time.localeCompare(b.time));
+  body.append(sectionHead(t().today, t().planTitle, () => showView("planner")));
+  if (todays.length) body.append(el("div", { class: "list" }, todays.map((r) => taskRow(r, () => renderHome()))));
+  else body.append(el("button", { class: "card start-card", type: "button", onclick: () => { showView("planner"); openReminderSheet(); } }, [
+    el("span", { class: "play-dot", style: "background:var(--blue-soft);color:var(--blue-ink)", "aria-hidden": "true" }, icon("alarm", 20, 2.2)),
+    el("span", { style: "flex:1;display:flex;flex-direction:column" }, [el("b", { text: t().planSomething }), el("small", { class: "muted", text: t().nothingToday })]),
+    icon("chevR", 18, 2.2),
+  ]));
+  box.replaceChild(body, box.lastChild);
+}
+
+// ---------- unités ----------
+let unitsTab = "all";
+let unitsFilter = "all";
+async function renderChapters() {
+  if (openUnit != null && openLesson != null) { renderLesson(); return; }
+  if (openUnit != null) { renderUnit(); return; }
+  const box = $("chaptersBox");
+  fill(box, el("div", { class: "wrap page-body" }, [el("h1", { text: t().myUnits }), el("p", { class: "muted", text: t().loading })]));
+  await loadChapters();
+  if (openUnit != null || currentView !== "chapters") return;
+  if (!chaptersList || !chaptersList.length) {
+    fill(box, el("div", { class: "wrap page-body" }, [el("h1", { text: t().myUnits }), el("p", { class: "muted", text: t().chaptersUnavailable })]));
     return;
   }
   const saved = packUnits();
-  const userLabel = session?.user?.username || "";
-  const headRow = el("div", { class: "chapters-hero-head" }, [
-    el("h1", { text: t().muraho(userLabel) }),
-  ]);
-
-  const savedOnPhone = chaptersList.filter((c) => saved.has(c.unite)).length;
-  const metaRow = el("div", { class: "chapters-meta-row" }, [
-    el("h2", { text: t().yourUnits(chaptersList.length) }),
-    savedOnPhone ? el("span", { class: "badge", text: t().savedCount(savedOnPhone) }) : null,
-  ]);
-
-  const grid = el("div", { class: "unit-grid" });
-  for (const ch of chaptersList) {
-    const meta = unitMeta(ch.unite);
-    const title = cleanUnitTheme(ch.theme);
-    const isSaved = saved.has(ch.unite);
-    const card = el("button", { class: "card unit-card", type: "button", onclick: () => openChapter(ch.unite) }, [
-      el("div", { class: "unit-thumb" }, [
-        unitImage(ch.unite, title, ch.unite <= 4),
-        el("span", { class: "unit-pill", text: t().unitShort(ch.unite) }),
+  const results = el("div", { class: "search-results", "aria-live": "polite" });
+  const tab = (id, label) => el("button", { type: "button", role: "tab", "aria-selected": String(unitsTab === id), onclick: () => { unitsTab = id; renderChapters(); } , text: label });
+  const pill = (id, label) => el("button", { class: "pill", type: "button", "aria-pressed": String(unitsFilter === id), text: label, onclick: () => { unitsFilter = id; renderChapters(); } });
+  let rows = chaptersList.filter((c) => unitsTab === "all" || saved.has(c.unite));
+  if (unitsFilter !== "all") rows = rows.filter((c) => unitStatus(unitProgress(c)) === unitsFilter);
+  const colors = { completed: "var(--green)", progress: "var(--blue)", new: "#8A949E" };
+  const list = el("div", { class: "list" }, rows.map((ch) => {
+    const p = unitProgress(ch);
+    const st = unitStatus(p);
+    return el("button", { class: "card activity", type: "button", onclick: () => openChapter(ch.unite) }, [
+      unitImg(ch.unite, ""),
+      el("span", { class: "txt" }, [
+        el("b", { text: t().unitShort(ch.unite) + " · " + cleanUnitTheme(ch.theme) }),
+        el("small", { text: (st === "completed" ? t().finished : st === "progress" ? t().lessonsDone(p.done, p.total) : t().lessonsN(p.total))
+          + (saved.has(ch.unite) ? " · " + t().savedOffline : "") }),
       ]),
-      el("span", { class: "unit-title", text: title }),
-      el("div", { class: "unit-foot" }, [
-        el("span", { class: "unit-sec-count", text: t().sections((ch.sections || []).length) }),
-        el("span", { class: isSaved ? "badge" : "badge online-only", text: isSaved ? t().savedOffline : t().onlineOnly }),
-      ]),
+      ring(p.pct, colors[st]),
     ]);
-    card.style.setProperty("--unit-bg", meta.bg);
-    card.style.setProperty("--unit-fg", meta.fg);
-    grid.append(card);
-  }
-
-  fill(box,
-    headRow,
-    renderContinueHero(chaptersList, saved),
-    searchBox(t().searchChapters, (q, res) => renderSearchHits(q, res, null)),
-    metaRow,
-    grid,
-  );
+  }));
+  fill(box, el("div", { class: "wrap page-body" }, [
+    el("div", { class: "screen-head" }, [el("h1", { text: t().myUnits })]),
+    el("div", { class: "tabs", role: "tablist" }, [tab("all", t().allUnits), tab("saved", t().savedTab)]),
+    searchInput("search-field", t().searchUnits, results),
+    results,
+    el("div", { class: "pills", role: "group" }, [pill("all", t().allUnits), pill("progress", t().inProgress), pill("new", t().notStarted), pill("completed", t().completed)]),
+    rows.length ? list : el("p", { class: "empty", text: unitsTab === "saved" && !saved.size ? t().noSavedUnits : t().noUnitsHere }),
+  ]));
 }
 
 async function openChapter(u, sectionId = null) {
   openUnit = u;
+  openLesson = sectionId;
   writeJSON(lastUnitKey(), u);
-  await renderReader(sectionId);
+  if (currentView !== "chapters") {
+    currentView = "chapters";
+    for (const v of VIEWS) $("view-" + v).hidden = v !== "chapters";
+    updateTabs();
+  }
+  window.scrollTo({ top: 0 });
+  await renderChapters();
 }
 
 async function chapterData(u) {
@@ -1258,57 +1606,48 @@ function sectionText(sec) {
   return { text: sec.content_en || "", translated: lang !== "rw" };
 }
 
-async function renderReader(sectionId = null) {
+function askTutorAbout(u, text, modeId = "explication") {
+  if (messages.length && unite !== u) startNewConversation();
+  unite = u; writeJSON(storageKey + "-unite", unite);
+  buildChapterSelect(); setMode(modeId);
+  showView("tutor");
+  if (text) { input.value = text; autosize(); }
+  input.focus();
+}
+
+let unitCache = null; // {u, data}
+async function unitData(u) {
+  if (unitCache && unitCache.u === u) return unitCache.data;
+  const data = await chapterData(u);
+  if (data) unitCache = { u, data };
+  return data;
+}
+
+async function renderUnit() {
   const box = $("chaptersBox");
-  const ch = await chapterData(openUnit);
-  const backBtn = el("button", { class: "btn btn-white btn-small", type: "button", onclick: () => { openUnit = null; renderChapters(); } },
-    [icon("back", 16, 3), el("span", { text: t().back })]);
-  if (!ch) { fill(box, backBtn, el("p", { class: "lead", text: t().chaptersUnavailable })); return; }
-
-  const meta = unitMeta(ch.unite);
+  setFocusMode(false);
+  const ch = await unitData(openUnit);
+  const back = el("button", { class: "round-btn", type: "button", "aria-label": t().back, onclick: () => { openUnit = null; renderChapters(); } }, icon("back", 20, 2.4));
+  if (!ch) { fill(box, el("div", { class: "wrap page-body" }, [back, el("p", { class: "muted", text: t().chaptersUnavailable })])); return; }
   const title = cleanUnitTheme(ch.theme);
+  const secs = ch.sections || [];
+  const read = readSectionsSet(ch.unite);
+  const p = unitProgress(ch);
+  const nowIdx = secs.findIndex((s) => !read.has(s.id));
+  const totalMin = secs.reduce((n, s) => n + readMinutes(s), 0);
   const isSaved = packUnits().has(ch.unite);
-  const secList = ch.sections || [];
-  const readSet = readSectionsSet(ch.unite);
+  const summary = lang === "rw" && ch.summary_rw ? ch.summary_rw : ch.summary_en;
 
-  const toolsRow = readerTools();
-  toolsRow.hidden = true;
-  const aaBtn = el("button", { class: "btn btn-white btn-small", type: "button", "aria-expanded": "false",
-    "aria-label": t().display, title: t().display,
-    onclick: () => {
-      toolsRow.hidden = !toolsRow.hidden;
-      aaBtn.setAttribute("aria-expanded", String(!toolsRow.hidden));
-    } }, [el("span", { text: "Aa" })]);
-
-  const topbar = el("div", { class: "reader-topbar" }, [
-    backBtn,
-    el("span", { class: "reader-unit-tag", text: t().unitShort(ch.unite) }),
-    el("span", { class: "spacer" }),
-    aaBtn,
-    el("span", { class: isSaved ? "badge" : "badge online-only", text: isSaved ? t().savedOffline : t().onlineOnly }),
-  ]);
-
-  const progLabel = el("span", { text: t().sectionsRead(readSet.size, secList.length) });
-  const progFill = el("i");
-  const updateProgUI = () => {
-    const cur = readSectionsSet(ch.unite).size;
-    progLabel.textContent = t().sectionsRead(cur, secList.length);
-    progFill.style.width = secList.length ? Math.round((cur / secList.length) * 100) + "%" : "0%";
-  };
-  updateProgUI();
-
-  const banner = el("div", { class: "card unit-banner" }, [
-    el("div", { class: "unit-banner-media" }, [unitImage(ch.unite, title, true)]),
-    el("h1", { text: title }),
-    secList.length ? el("div", {}, [
-      el("div", { class: "unit-progress-row" }, [progLabel]),
-      el("div", { class: "unit-meter" }, [progFill]),
-    ]) : null,
-  ]);
-  topbar.style.setProperty("--unit-bg", meta.bg);
-  topbar.style.setProperty("--unit-fg", meta.fg);
-  banner.style.setProperty("--unit-bg", meta.bg);
-  banner.style.setProperty("--unit-fg", meta.fg);
+  const lessonList = el("div", { class: "lessons" }, secs.map((sec, i) => {
+    const state = read.has(sec.id) ? "done" : i === nowIdx ? "now" : "todo";
+    const mark = el("span", { class: "mark " + state, "aria-hidden": "true" }, state === "done" ? icon("check", 18, 2.6) : state === "now" ? icon("play", 16) : document.createTextNode(String(i + 1)));
+    return el("button", { class: "lesson-row", type: "button", onclick: () => openChapter(ch.unite, sec.id) }, [
+      mark,
+      el("span", { class: "txt" }, [el("b", { text: sec.title }),
+        el("small", { text: t().pages(sec.page_start, sec.page_end) + " · " + (state === "done" ? t().done : t().readMin(readMinutes(sec))) })]),
+      el("span", { class: "chev" }, icon("chevR", 18, 2.2)),
+    ]);
+  }));
 
   const cards = (ch.flashcards || []).filter((fc) => fc.q_en && fc.a_en);
   const flash = cards.length ? el("div", { class: "stack", id: "unit-quickcheck" }, [el("h2", { text: t().quickCheck }), ...cards.map((fc) =>
@@ -1316,55 +1655,6 @@ async function renderReader(sectionId = null) {
       el("summary", { text: lang === "rw" && fc.q_rw ? fc.q_rw : fc.q_en }),
       el("p", { text: (lang === "rw" && fc.a_rw ? fc.a_rw : fc.a_en) + (fc.page ? " (p. " + fc.page + ")" : "") }),
     ]))]) : null;
-
-  const shortcuts = el("div", { class: "reader-shortcuts" }, [
-    el("button", { class: "btn btn-blue btn-small", type: "button", onclick: () => {
-      unite = ch.unite; writeJSON(storageKey + "-unite", unite);
-      buildChapterSelect(); setMode("explication"); showView("tutor"); input.focus();
-    } }, [icon("chat", 15, 2.5), el("span", { text: t().openTutorUnit })]),
-    el("button", { class: "btn btn-white btn-small", type: "button", onclick: () => showView("sequence") },
-      [icon("path", 15, 2.5), el("span", { text: t().openGuidedPath })]),
-    el("button", { class: "btn btn-white btn-small", type: "button", onclick: () => {
-      if (flash) {
-        flash.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-        const firstFc = flash.querySelector("details");
-        if (firstFc) firstFc.open = true;
-      } else {
-        unite = ch.unite; writeJSON(storageKey + "-unite", unite);
-        buildChapterSelect(); setMode("entrainement"); showView("tutor"); input.focus();
-      }
-    } }, [icon("entrainement", 15, 2.5), el("span", { text: t().quickCheck })]),
-  ]);
-
-  const summary = lang === "rw" && ch.summary_rw ? ch.summary_rw : ch.summary_en;
-  const sections = el("div", { class: "stack" });
-  for (const sec of secList) {
-    const d = el("details", { class: "section" + (readSet.has(sec.id) ? " is-read" : ""), id: "sec-" + sec.id }, [
-      el("summary", {}, [
-        el("span", { class: "sec-dot", "aria-hidden": "true" }),
-        el("span", { text: sec.title }),
-        el("span", { class: "pages", text: t().pages(sec.page_start, sec.page_end) }),
-      ]),
-    ]);
-    d.addEventListener("toggle", () => {
-      if (!d.open) return;
-      markSectionRead(ch.unite, sec.id);
-      d.classList.add("is-read");
-      updateProgUI();
-      if (d.dataset.rendered) return;
-      const { text, translated } = sectionText(sec);
-      if (lang === "rw" && !translated) d.append(el("p", { class: "translation-note", text: t().underReviewRw }));
-      d.append(renderRich(text));
-      d.append(el("div", { class: "actions" }, el("button", { class: "btn btn-white btn-small", type: "button",
-        onclick: () => { unite = ch.unite; writeJSON(storageKey + "-unite", unite); buildChapterSelect(); setMode("explication"); input.value = sec.title.replace(/^[\d.]+\s*/, ""); showView("tutor"); autosize(); input.focus(); } },
-        [icon("chat", 16, 2.4), el("span", { text: t().askAbout })])));
-      d.dataset.rendered = "1";
-    });
-    sections.append(d);
-  }
-  const readerWrap = el("div", { class: "reader" }, sections);
-  readerWrap.style.setProperty("--unit-fg", meta.fg);
-
   const notes = (ch.teacher_notes || []);
   const notesBox = notes.length ? el("div", { class: "stack" }, [el("h2", { text: t().teacherNotes }), ...notes.map((n) =>
     el("div", { class: "card note-card" }, [
@@ -1373,21 +1663,99 @@ async function renderReader(sectionId = null) {
       renderRich(lang === "rw" && n.content_rw ? n.content_rw : n.content_en),
     ]))]) : null;
 
-  fill(box,
-    topbar,
-    toolsRow,
-    banner,
-    shortcuts,
-    summary ? el("div", { class: "card panel" }, [el("h2", { text: t().summary }), renderRich(summary)]) : null,
-    searchBox(t().searchThis, (q, res) => renderSearchHits(q, res, ch.unite)),
-    readerWrap,
+  const seq = await idb.get("sequence:" + SEQUENCE_TOPIC);
+  const hasPath = (seq && seq.unite === ch.unite) || (!seq && ch.unite === 5);
+  const toQuick = () => {
+    if (flash) { flash.scrollIntoView({ block: "start" }); const d = flash.querySelector("details"); if (d) d.open = true; }
+    else askTutorAbout(ch.unite, "", "entrainement");
+  };
+  const name = config.app_name || "Atelia";
+  const photo = unitImg(ch.unite, title, true);
+  photo.classList.add("unit-photo");
+  fill(box, el("div", { class: "wrap page-body", style: "gap:16px" }, [
+    el("div", { class: "top-row", style: "padding-top:0" }, [back, isSaved ? el("span", { class: "badge", text: t().savedOffline }) : null]),
+    el("div", { class: "unit-head" }, [
+      el("span", { class: "no", text: t().unitShort(ch.unite) }),
+      el("h1", { text: title }),
+      summary ? el("p", { text: firstSentence(summary) }) : null,
+      el("div", { class: "chips" }, [el("span", { class: "chip green" }, [icon("file", 14, 2), el("span", { text: t().lessonsN(secs.length) })]),
+        el("span", { class: "chip blue" }, [icon("time", 14, 2), el("span", { text: t().aboutMin(totalMin) })])]),
+    ]),
+    secs.length ? el("div", { class: "meter-row" }, [el("span", { class: "meter", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(p.pct),
+      "aria-label": t().sectionsRead(p.done, p.total) }, el("i", { style: "width:" + p.pct + "%" })), el("b", { text: p.pct + "%" })]) : null,
+    photo,
+    el("div", { class: "pills" }, [
+      el("button", { class: "pill", type: "button", "aria-pressed": "true", text: t().lessonsTab }),
+      el("button", { class: "pill", type: "button", text: t().quickCheck, onclick: toQuick }),
+      hasPath ? el("button", { class: "pill", type: "button", text: t().openGuidedPath, onclick: () => showView("sequence") }) : null,
+    ]),
+    el("button", { class: "ask-card", type: "button", onclick: () => askTutorAbout(ch.unite, "") }, [
+      el("img", { src: "/web/icons/icon-192.png", alt: "" }),
+      el("span", { class: "txt" }, [el("b", { text: t().askTutorCard(name) }), el("small", { text: t().askTutorSub })]),
+      icon("chevR", 18, 2.2),
+    ]),
+    lessonList,
     flash,
     notesBox,
+  ]));
+}
+
+async function renderLesson() {
+  const box = $("chaptersBox");
+  const ch = await unitData(openUnit);
+  const secs = ch?.sections || [];
+  const idx = secs.findIndex((s) => s.id === openLesson);
+  if (!ch || idx < 0) { openLesson = null; renderUnit(); return; }
+  setFocusMode(true);
+  const sec = secs[idx];
+  writeJSON(lastLessonKey(), { u: ch.unite, sec: sec.id });
+  const name = config.app_name || "Atelia";
+  const st = sectionText(sec);
+  const translated = st.translated;
+  const norm = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const lines = String(st.text).split("\n");
+  const text = lines.length > 1 && norm(lines[0]) === norm(sec.title) ? lines.slice(1).join("\n") : st.text;
+  const tools = readerTools(); tools.hidden = true;
+  const aa = el("button", { class: "round-btn aa-btn", type: "button", "aria-expanded": "false", "aria-label": t().textSize, title: t().textSize,
+    onclick: () => { tools.hidden = !tools.hidden; aa.setAttribute("aria-expanded", String(!tools.hidden)); } }, el("span", { text: "Aa" }));
+  const goTo = (i) => { openLesson = i == null ? null : secs[i].id; window.scrollTo({ top: 0 }); renderChapters(); };
+  const book = sourceName(ch.source || "REB_Physics_S6_Student_Book");
+  const isLast = idx === secs.length - 1;
+  fill(box,
+    el("div", { class: "reader-head" }, el("div", { class: "wrap" }, [
+      el("div", { class: "row" }, [
+        el("button", { class: "round-btn", type: "button", "aria-label": t().backToUnit(ch.unite), onclick: () => goTo(null) }, icon("back", 20, 2.4)),
+        el("span", { class: "where", text: t().lessonOf(idx + 1, secs.length) }),
+        aa,
+      ]),
+      tools,
+      el("div", { class: "reader-progress", role: "progressbar", "aria-label": t().lessonOf(idx + 1, secs.length), "aria-valuemin": "0", "aria-valuemax": String(secs.length), "aria-valuenow": String(idx + 1) },
+        el("i", { style: "width:" + Math.round((idx + 1) / secs.length * 100) + "%" })),
+    ])),
+    el("div", { class: "wrap reader-body" }, [
+      el("div", { class: "chips" }, [
+        el("span", { class: "chip blue" }, [icon("book", 14, 2), el("span", { text: t().inBook(book, sec.page_start) })]),
+        el("span", { class: "chip" }, [icon("time", 14, 2), el("span", { text: t().readMin(readMinutes(sec)) })]),
+      ]),
+      el("h1", { text: sec.title }),
+      lang === "rw" && !translated ? el("p", { class: "translation-note", text: t().underReviewRw }) : null,
+      el("div", { class: "reader" }, renderRich(text)),
+      el("button", { class: "ask-card", type: "button", onclick: () => askTutorAbout(ch.unite, sec.title.replace(/^[\d.]+\s*/, "")) }, [
+        el("img", { src: "/web/icons/icon-192.png", alt: "" }),
+        el("span", { class: "txt" }, [el("b", { text: t().notClear(name) }), el("small", { text: t().notClearSub })]),
+        icon("chevR", 18, 2.2),
+      ]),
+    ]),
+    el("div", { class: "lesson-actions" }, el("div", { class: "wrap" }, [
+      idx > 0 ? el("button", { class: "btn btn-soft", type: "button", onclick: () => goTo(idx - 1) }, [icon("back", 18, 2.4), el("span", { text: t().previous })]) : null,
+      el("button", { class: "btn btn-green", type: "button", onclick: () => {
+        const first = !readSectionsSet(ch.unite).has(sec.id);
+        markSectionRead(ch.unite, sec.id);
+        if (first) addPoints(5);
+        goTo(isLast ? null : idx + 1);
+      } }, [icon("check", 18, 2.6), el("span", { text: isLast ? t().doneLast : t().doneNext })]),
+    ])),
   );
-  if (sectionId) {
-    const target = document.getElementById("sec-" + sectionId);
-    if (target) { target.open = true; target.dispatchEvent(new Event("toggle")); target.scrollIntoView({ block: "start" }); }
-  }
 }
 
 // ---------- séquence guidée (Unité 5 : demi-vie) ----------
@@ -1439,7 +1807,8 @@ async function renderSequence() {
     ]));
   });
   const refs = (seq.source_refs || []).map((r) => sourceName(r.source) + (r.pages?.length ? " (p. " + r.pages.join(", ") + ")" : ""));
-  fill(box, 
+  fill(box,
+    el("button", { class: "round-btn", type: "button", "aria-label": t().goBack, onclick: () => showView("chapters") }, icon("back", 20, 2.4)),
     el("h1", { text: pick(seq, "title") }),
     el("p", { class: "lead", text: pick(seq, "objective") }),
     dots,
@@ -1476,13 +1845,236 @@ async function downloadPack(statusEl) {
   renderMe();
 }
 
+// ---------- planning d'étude (rappels gardés sur le téléphone) ----------
+const planKey = () => "atelia-plan-" + (session?.user?.username || "guest");
+const planItems = () => readJSON(planKey(), []);
+const savePlan = (items) => writeJSON(planKey(), items);
+const pad2 = (n) => String(n).padStart(2, "0");
+const isoDay = (d) => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+const parseDay = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const locale = () => (lang === "rw" ? "rw-RW" : "en-GB");
+let planDay = isoDay(new Date());
+const KIND_ICON = { read: "book", quiz: "target", tutor: "chat", other: "alarm" };
+const kindLabel = (k) => ({ read: t().kindRead, quiz: t().kindQuiz, tutor: t().kindTutor, other: t().kindOther }[k] || t().kindOther);
+function reminderTitle(r) {
+  if (r.title) return r.title;
+  return kindLabel(r.kind) + (r.unite ? " · " + t().unitShort(r.unite) : "");
+}
+function reminderMeta(r) {
+  const parts = [];
+  if (r.title) parts.push(kindLabel(r.kind));
+  if (r.unite) {
+    const ch = (chaptersList || themeList()).find((c) => c.unite === r.unite);
+    parts.push(t().unitShort(r.unite) + (ch ? " · " + cleanUnitTheme(ch.theme) : ""));
+  }
+  return parts.join(" · ");
+}
+function openReminder(r) {
+  if (r.kind === "read" && r.unite) { openChapter(r.unite); return; }
+  if (r.kind === "quiz" && r.unite) { askTutorAbout(r.unite, "", "entrainement"); return; }
+  if (r.kind === "tutor") { askTutorAbout(r.unite || unite, "", "entrainement"); }
+}
+function icsFor(r) {
+  const [y, m, d] = r.date.split("-"); const [hh, mm] = r.time.split(":");
+  const start = y + m + d + "T" + hh + mm + "00";
+  const end = new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm) + 30);
+  const endS = end.getFullYear() + pad2(end.getMonth() + 1) + pad2(end.getDate()) + "T" + pad2(end.getHours()) + pad2(end.getMinutes()) + "00";
+  const esc = (x) => String(x).replace(/[\\,;]/g, (c) => "\\" + c).replace(/\n/g, " ");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Atelia//Study plan//EN", "BEGIN:VEVENT",
+    "UID:" + r.id + "@atelia", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z",
+    "DTSTART:" + start, "DTEND:" + endS, "SUMMARY:" + esc((config.app_name || "Atelia") + ": " + reminderTitle(r)),
+    "BEGIN:VALARM", "TRIGGER:-PT0M", "ACTION:DISPLAY", "DESCRIPTION:" + esc(reminderTitle(r)), "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+}
+function addToCalendar(r) {
+  const a = el("a", { href: URL.createObjectURL(new Blob([icsFor(r)], { type: "text/calendar" })), download: "atelia-" + r.date + "-" + r.time.replace(":", "") + ".ics" });
+  document.body.append(a); a.click(); a.remove();
+}
+function taskRow(r, rerender) {
+  const box = el("div", { class: "task k-" + r.kind + (r.done ? " done" : "") }, [
+    el("span", { class: "time", text: r.time }),
+    el("div", { class: "box" }, [
+      el("button", { class: "txt", type: "button", style: "border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit", onclick: () => openReminder(r) }, [
+        el("b", { text: reminderTitle(r) }), el("small", { text: reminderMeta(r) || kindLabel(r.kind) })]),
+      el("button", { class: "more", type: "button", "aria-label": t().addToCalendar, title: t().addToCalendar, onclick: () => addToCalendar(r) }, icon("calendar", 20, 2)),
+      el("button", { class: "more", type: "button", "aria-label": t().deleteReminder + ": " + reminderTitle(r), title: t().deleteReminder, onclick: () => {
+        const before = planItems();
+        savePlan(before.filter((x) => x.id !== r.id)); rerender();
+        toast(t().reminderDeleted, { label: t().undo, run: () => { savePlan(before); rerender(); } });
+      } }, icon("trash", 20, 2)),
+      el("button", { class: "check", type: "button", "aria-pressed": String(!!r.done), "aria-label": (r.done ? t().reminderUndone : t().reminderDone) + ": " + reminderTitle(r),
+        onclick: () => {
+          const items = planItems(); const it = items.find((x) => x.id === r.id);
+          if (it) { it.done = !it.done; savePlan(items); }
+          rerender();
+        } }, r.done ? icon("check", 16, 2.8) : null),
+    ]),
+  ]);
+  return box;
+}
+function openReminderSheet() {
+  const opener = document.activeElement;
+  const close = () => { scrim.remove(); opener?.focus?.(); };
+  let kind = "read";
+  const kindPills = el("div", { class: "pills", role: "group", "aria-label": t().reminderWhat });
+  const renderKinds = () => fill(kindPills, ...["read", "quiz", "tutor", "other"].map((k) => el("button", { class: "pill", type: "button", "aria-pressed": String(kind === k),
+    text: kindLabel(k), onclick: () => { kind = k; renderKinds(); unitField.hidden = k === "other"; } })));
+  const unitSel = el("select", { class: "input", id: "remUnit" }, (chaptersList || themeList()).map((c) => el("option", { value: String(c.unite), text: t().unitShort(c.unite) + " · " + cleanUnitTheme(c.theme) })));
+  const last = readJSON(lastUnitKey(), null); if (last != null) unitSel.value = String(last);
+  const unitField = el("div", { class: "field" }, [el("label", { for: "remUnit", text: t().unit }), unitSel]);
+  const titleIn = el("input", { type: "text", id: "remTitle", maxlength: "80" });
+  const now = new Date(); const next = new Date(now.getTime() + 3600e3);
+  const dateIn = el("input", { type: "date", id: "remDate", value: planDay < isoDay(now) ? isoDay(now) : planDay, required: true });
+  const timeIn = el("input", { type: "time", id: "remTime", value: pad2(next.getHours()) + ":00", required: true });
+  renderKinds();
+  const formEl = el("form", { class: "form" }, [
+    el("h2", { id: "sheetTitle", text: t().newReminder }),
+    el("div", { class: "field" }, [el("span", { style: "font-size:14px;font-weight:700", text: t().reminderWhat }), kindPills]),
+    unitField,
+    el("div", { class: "field" }, [el("label", { for: "remTitle", text: t().titleLabel }), titleIn]),
+    el("div", { class: "two" }, [el("div", { class: "field" }, [el("label", { for: "remDate", text: t().dateLabel }), dateIn]),
+      el("div", { class: "field" }, [el("label", { for: "remTime", text: t().timeLabel }), timeIn])]),
+    el("div", { class: "row2" }, [el("button", { class: "btn btn-soft", type: "button", text: t().cancel, onclick: close }),
+      el("button", { class: "btn btn-blue", type: "submit", text: t().saveReminder })]),
+  ]);
+  formEl.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!dateIn.value || !timeIn.value) return;
+    const items = planItems();
+    items.push({ id: String(Date.now()), date: dateIn.value, time: timeIn.value, kind,
+      unite: kind === "other" ? null : Number(unitSel.value), title: titleIn.value.trim(), done: false, notified: false });
+    savePlan(items);
+    planDay = dateIn.value;
+    close();
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+    toast(t().reminderSaved);
+    if (currentView === "planner") renderPlanner(); else if (currentView === "home") renderHome();
+  });
+  const sheet = el("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "sheetTitle" }, formEl);
+  const scrim = el("div", { class: "sheet-scrim", onclick: (e) => { if (e.target === scrim) close(); } }, sheet);
+  document.body.append(scrim);
+  kindPills.querySelector("button")?.focus();
+}
+// Les rappels sonnent pendant que l'application est ouverte ; pour les avoir quand elle est fermée, l'élève
+// les ajoute au calendrier du téléphone (fichier .ics, qui marche aussi sans internet).
+async function checkReminders() {
+  const items = planItems();
+  const now = Date.now();
+  let changed = false;
+  for (const r of items) {
+    if (r.done || r.notified) continue;
+    const [h, m] = r.time.split(":").map(Number);
+    const due = parseDay(r.date); due.setHours(h, m, 0, 0);
+    if (due.getTime() > now || now - due.getTime() > 15 * 60e3) continue;
+    r.notified = true; changed = true;
+    const text = t().reminderDue(reminderTitle(r));
+    toast(text);
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        const reg = await navigator.serviceWorker?.getRegistration();
+        if (reg) reg.showNotification(config.app_name || "Atelia", { body: text, icon: "/web/icons/icon-192.png", tag: "atelia-" + r.id });
+        else new Notification(config.app_name || "Atelia", { body: text, icon: "/web/icons/icon-192.png" });
+      } catch { /* notification refusée : le message dans l'application suffit */ }
+    }
+  }
+  if (changed) savePlan(items);
+}
+
+function renderPlanner() {
+  const box = $("plannerBox");
+  const items = planItems();
+  const sel = parseDay(planDay);
+  const monday = new Date(sel); monday.setDate(sel.getDate() - ((sel.getDay() + 6) % 7));
+  const days = [...Array(7)].map((_, i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return d; });
+  const shift = (n) => { const d = new Date(sel); d.setDate(sel.getDate() + n); planDay = isoDay(d); renderPlanner(); };
+  const week = el("div", { class: "week", role: "group", "aria-label": t().week }, days.map((d) => {
+    const key = isoDay(d);
+    const has = items.some((r) => r.date === key && !r.done);
+    return el("button", { class: "day" + (has ? " has" : ""), type: "button", "aria-pressed": String(key === planDay),
+      "aria-label": d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" }), onclick: () => { planDay = key; renderPlanner(); } }, [
+      el("span", { style: "opacity:.85", text: d.toLocaleDateString(locale(), { weekday: "narrow" }) }),
+      el("span", { class: "n", text: String(d.getDate()) }),
+      el("span", { class: "dot" }),
+    ]);
+  }));
+  const dayItems = items.filter((r) => r.date === planDay).sort((a, b) => a.time.localeCompare(b.time));
+  fill(box,
+    el("section", { class: "hero" }, [
+      ...doodles([["bulb", "left: 46%; top: 62px", 24], ["time", "right: 34%; top: 14px", 22]]),
+      el("div", { class: "wrap" }, [
+        el("div", { class: "hero-top", style: "justify-content:space-between" }, [
+          el("h1", { style: "font-size:22px", text: t().planTitle }),
+          el("button", { class: "btn btn-white btn-small", type: "button", style: "color:var(--blue-ink);border-radius:999px", onclick: openReminderSheet },
+            [icon("plus", 16, 2.6), el("span", { text: t().addReminder })]),
+        ]),
+        el("div", { class: "row-wrap", style: "justify-content:space-between;padding-top:14px" }, [
+          el("button", { class: "round-btn on-blue", type: "button", "aria-label": "−7", onclick: () => shift(-7) }, icon("back", 18, 2.4)),
+          el("span", { style: "font-weight:700", text: sel.toLocaleDateString(locale(), { month: "long", year: "numeric" }) }),
+          el("button", { class: "round-btn on-blue", type: "button", "aria-label": "+7", onclick: () => shift(7) }, icon("chevR", 18, 2.4)),
+        ]),
+        week,
+      ]),
+    ]),
+    el("div", { class: "wrap page-body", style: "gap:14px" }, [
+      el("h2", { style: "margin:0;font-size:19px", text: sel.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" }) }),
+      dayItems.length ? el("div", { class: "list" }, dayItems.map((r) => taskRow(r, renderPlanner)))
+        : el("div", { class: "empty" }, [el("span", { class: "bubble-icon" }, icon("alarm", 28, 2)), el("span", { text: t().nothingDay }),
+          el("button", { class: "btn btn-blue btn-small", type: "button", onclick: openReminderSheet }, [icon("plus", 16, 2.6), el("span", { text: t().addReminder })])]),
+      el("p", { class: "muted", style: "margin:6px 0 0;font-size:14px", text: t().remindersNote }),
+    ]),
+  );
+}
+
+// ---------- ma progression ----------
+// Temps d'étude : une minute comptée quand l'application est visible et que l'élève lit ou travaille avec le tuteur.
+setInterval(() => {
+  if (document.visibilityState !== "visible" || !["chapters", "tutor", "sequence"].includes(currentView)) return;
+  progress.minutes = (progress.minutes || 0) + 1;
+  writeJSON("atelia-progress", progress);
+}, 60e3);
+setInterval(() => { checkReminders(); }, 30e3);
+
+async function renderProgress() {
+  const box = $("progressBox");
+  await loadChapters();
+  if (currentView !== "progress") return;
+  const list = chaptersList || [];
+  const prog = list.map((ch) => ({ ch, p: unitProgress(ch) }));
+  const finished = prog.filter((x) => unitStatus(x.p) === "completed").length;
+  const active = prog.filter((x) => x.p.done > 0).sort((a, b) => b.p.pct - a.p.pct || a.ch.unite - b.ch.unite);
+  const tile = (ic, label, value, cls) => el("div", { class: "stat-tile " + cls }, [el("span", { class: "ic" }, icon(ic, 20, 2.2)),
+    el("span", {}, [el("small", { text: label }), el("b", { text: value })])]);
+  fill(box,
+    el("section", { class: "hero", style: "padding-bottom:60px" }, [
+      ...doodles([["book", "right: 20px; top: 16px", 34]]),
+      el("div", { class: "wrap" }, el("div", { class: "hero-top" }, [
+        el("button", { class: "round-btn on-blue", type: "button", "aria-label": t().goBack, onclick: () => showView("me") }, icon("back", 20, 2.4)),
+        el("h1", { style: "font-size:22px", text: t().progressTitle }),
+      ])),
+    ]),
+    el("div", { class: "wrap page-body overlap", style: "margin-top:-40px" }, [
+      el("div", { class: "stats4" }, [
+        tile("time", t().timeSpent, t().hours(progress.minutes || 0), "t-blue"),
+        tile("book", t().unitsFinished, t().ofUnits(finished, list.length || 14), "t-green"),
+        tile("chat", t().questionsAsked, String(progress.questions || 0), "t-orange"),
+        tile("flame", t().daysInRowLabel, String(progress.streak || 0), "t-grey"),
+      ]),
+      el("h2", { style: "margin:0;font-size:19px", text: t().unitActivity }),
+      active.length ? el("div", { class: "list" }, active.map(({ ch, p }) => el("button", { class: "card activity", type: "button", onclick: () => openChapter(ch.unite) }, [
+        unitImg(ch.unite, ""),
+        el("span", { class: "txt" }, [el("b", { text: cleanUnitTheme(ch.theme) }), el("small", { text: unitStatus(p) === "completed" ? t().finished : t().lessonsDone(p.done, p.total) })]),
+        ring(p.pct, unitStatus(p) === "completed" ? "var(--green)" : "var(--blue)"),
+      ]))) : el("p", { class: "muted", text: t().noActivity }),
+    ]),
+  );
+}
+
 // ---------- onglet « Moi » ----------
 function renderLanguagePicker() {
   return el("div", { class: "card panel" }, [
-    el("h2", { text: t().language }),
+    el("h2", { style: "font-size:16px", text: t().language }),
     el("div", { class: "seg", role: "group", "aria-label": t().language }, [["en", "English"], ["rw", "Ikinyarwanda"]].map(([code, label]) =>
-      el("button", { type: "button", "aria-pressed": String(lang === code), text: label,
-        onclick: () => { lang = code; writeJSON("atelia-lang", lang); applyLanguage(); } }))),
+      el("button", { type: "button", "aria-pressed": String(lang === code), text: label, onclick: () => setLang(code) }))),
   ]);
 }
 
@@ -1492,73 +2084,64 @@ function renderPhotoCredits() {
     el("a", { href: c.url, target: "_blank", rel: "noopener", text: c.title }),
     el("span", { class: "muted", text: " — " + c.author + " · " + c.licence }),
   ])));
-  return el("details", { class: "card panel credits-panel" }, [
-    el("summary", { text: t().photoCredits }),
-    el("p", { class: "muted", text: t().photoCreditsLead }),
-    list,
-  ]);
+  return meMore("help", t().photoCredits, t().photoCreditsLead, [list]);
 }
 
-async function renderMe() {
-  const box = $("meBox");
-  const accountPanel = el("div", { class: "card panel" }, [el("h2", { text: t().account })]);
-  if (sessionValid()) {
-    accountPanel.append(el("dl", { class: "kv" }, [
-      el("dt", { text: t().username.split(" (")[0] }), el("dd", { text: session.user.username }),
-      el("dt", { text: t().role }), el("dd", { text: session.user.role }),
-      el("dt", { text: t().sessionEnds }), el("dd", { text: formatDate(session.exp) }),
-    ]));
-    accountPanel.append(el("button", { class: "btn btn-white", type: "button", text: t().signOut, onclick: async () => {
-      try { if (online) await api("/auth/logout", { method: "POST" }); } catch { /* hors-ligne : on efface quand même */ }
-      clearSession();
-      if (config.auth_required) showAuth(); else renderMe();
-    } }));
-  } else {
-    accountPanel.append(el("p", { class: "muted", text: t().notSignedIn }),
-      el("button", { class: "btn btn-blue", type: "button", text: t().signIn, onclick: () => showAuth() }));
-  }
+function meRow(ic, title, sub, onclick) {
+  return el("button", { class: "card me-row", type: "button", onclick }, [el("span", { class: "ic" }, icon(ic, 20, 2.2)),
+    el("span", { class: "txt" }, [el("b", { text: title }), sub ? el("small", { text: sub }) : null]), el("span", { class: "chev" }, icon("chevR", 18, 2.2))]);
+}
+function meMore(ic, title, sub, children, onOpen) {
+  const d = el("details", { class: "card me-more" }, [
+    el("summary", { class: "me-row" }, [el("span", { class: "ic" }, icon(ic, 20, 2.2)),
+      el("span", { class: "txt" }, [el("b", { text: title }), sub ? el("small", { text: sub }) : null]), el("span", { class: "chev" }, icon("chevR", 18, 2.2))]),
+    el("div", { class: "inner" }, children),
+  ]);
+  if (onOpen) d.addEventListener("toggle", () => { if (d.open && !d.dataset.loaded) { d.dataset.loaded = "1"; onOpen(d.querySelector(".inner")); } });
+  return d;
+}
 
+async function packPanels() {
   const packStatus = el("p", { class: "muted", role: "status", text: packMeta
     ? t().packSaved(packMeta.chapters, Math.round(packMeta.bytes / 1024), formatDate(packMeta.savedAt)) : t().packNone });
-  const packPanel = el("div", { class: "card panel" }, [
-    el("h2", {}, [icon("download", 20, 2.6), document.createTextNode(t().offlinePack)]),
-    el("p", { class: "muted", text: t().packLead(Math.min(9, config.offline_chapter_count || 8)) }),
+  const packPart = el("div", { class: "stack" }, [
+    el("h3", { style: "margin:0;font-size:16px", text: t().offlinePack }),
+    el("p", { class: "muted", style: "margin:0", text: t().packLead(Math.min(9, config.offline_chapter_count || 8)) }),
     packStatus,
     el("div", { class: "row-wrap" }, [
       el("button", { class: "btn btn-blue", type: "button", disabled: !online || (config.auth_required && !sessionValid()),
         text: packMeta ? t().updatePack : t().downloadPack, onclick: () => downloadPack(packStatus) }),
-      packMeta ? el("button", { class: "btn btn-white", type: "button", text: t().removePack, onclick: async () => {
-        await idb.del("pack"); pack = null; packMeta = null; engine = null; buildChapterSelect(); renderMe();
-      } }) : null,
+      packMeta ? el("button", { class: "btn btn-soft", type: "button", text: t().removePack, onclick: () => confirmSheet({
+        title: t().removePack + " ?", body: t().packSaved(packMeta.chapters, Math.round(packMeta.bytes / 1024), formatDate(packMeta.savedAt)), ok: t().removePack,
+        onOk: async () => { await idb.del("pack"); pack = null; packMeta = null; engine = null; buildChapterSelect(); renderMe(); } }) }) : null,
     ]),
   ]);
-
-  const aiPanel = el("div", { class: "card panel" }, [el("h2", { text: t().offlineAi }), el("p", { class: "muted", text: t().offlineAiLead })]);
+  const aiPart = el("div", { class: "stack" }, [el("h3", { style: "margin:0;font-size:16px", text: t().offlineAi }), el("p", { class: "muted", style: "margin:0", text: t().offlineAiLead })]);
   const profile = await deviceProfile();
   const rec = recommendModel(profile);
-  aiPanel.append(el("dl", { class: "kv" }, [
+  aiPart.append(el("dl", { class: "kv" }, [
     el("dt", { text: t().memory }), el("dd", { text: typeof profile.ramGB === "number" ? "≈ " + profile.ramGB + " GB" : t().unknown }),
     el("dt", { text: t().webgpu }), el("dd", { text: profile.webgpu ? t().yes : t().no }),
   ]));
-  aiPanel.append(el("p", { class: "muted", text: rec ? t().recommended + " : " + QWEN_MODELS[rec].label : t().noRecommendation }));
+  aiPart.append(el("p", { class: "muted", style: "margin:0", text: rec ? t().recommended + " : " + QWEN_MODELS[rec].label : t().noRecommendation }));
   const loaded = loadedModel();
-  const modelStatus = el("p", { role: "status", class: "muted", text: loaded ? t().modelReady(QWEN_MODELS[loaded.id].label, loaded.device) : "" });
-  const meter = el("div", { class: "meter", hidden: true }, el("i"));
+  const modelStatus = el("p", { role: "status", class: "muted", style: "margin:0", text: loaded ? t().modelReady(QWEN_MODELS[loaded.id].label, loaded.device) : "" });
+  const meter = el("div", { class: "bar-meter", hidden: true }, el("i"));
   const fetched = readJSON("atelia-slm-downloaded", []);
   const buttons = el("div", { class: "row-wrap" });
   for (const [id, spec] of Object.entries(QWEN_MODELS)) {
     if (!spec.wasm && !profile.webgpu) continue; // le 1.5B a besoin de WebGPU
     const variant = profile.webgpu ? spec.webgpu : spec.wasm;
     const label = fetched.includes(id) ? t().loadModel(spec.label) : t().downloadModel(spec.label, variant.downloadMB);
-    buttons.append(el("button", { class: id === rec ? "btn btn-blue" : "btn btn-white", type: "button",
+    buttons.append(el("button", { class: id === rec ? "btn btn-blue" : "btn btn-soft", type: "button",
       disabled: !!loaded || (!online && !fetched.includes(id)) || !packMeta,
       text: label, onclick: async (e) => {
         e.currentTarget.disabled = true;
         modelStatus.textContent = t().modelLoading; meter.hidden = false;
         const files = new Map();
-        const res = await loadQwenModel(id, (p) => {
-          if (p && p.file && typeof p.loaded === "number" && typeof p.total === "number" && p.total > 0) {
-            files.set(p.file, [p.loaded, p.total]);
+        const res = await loadQwenModel(id, (pr) => {
+          if (pr && pr.file && typeof pr.loaded === "number" && typeof pr.total === "number" && pr.total > 0) {
+            files.set(pr.file, [pr.loaded, pr.total]);
             let a = 0, b = 0; for (const [l, tt] of files.values()) { a += l; b += tt; }
             meter.firstChild.style.width = Math.round(a / b * 100) + "%";
           }
@@ -1574,31 +2157,69 @@ async function renderMe() {
         }
       } }));
   }
-  add(aiPanel, packMeta ? null : el("p", { class: "muted", text: t().needPackFirst }), buttons, meter, modelStatus);
+  add(aiPart, packMeta ? null : el("p", { class: "muted", style: "margin:0", text: t().needPackFirst }), buttons, meter, modelStatus);
+  return [packPart, aiPart];
+}
 
-  const display = el("div", { class: "card panel" }, [el("h2", { text: t().display }), readerTools()]);
+async function loadMyQuestions(inner) {
+  inner.replaceChildren();
+  if (!(sessionValid() && online)) { inner.append(el("p", { class: "muted", text: sessionValid() ? t().needOnline : t().notSignedIn })); return; }
+  try {
+    const r = await api("/teacher/my-questions");
+    const qs = r.ok ? r.data.questions || [] : [];
+    if (!qs.length) inner.append(el("p", { class: "muted", text: t().noQuestions }));
+    for (const q of qs) {
+      inner.append(el("div", { class: "msg", style: "padding:0" }, [
+        el("div", { class: "head" }, [document.createTextNode(formatDate(q.created_at)),
+          q.unite ? el("span", { class: "badge", text: t().unit + " " + q.unite }) : null,
+          el("span", { class: q.status === "replied" ? "badge" : "badge warn", text: q.status === "replied" ? t().replied : t().waitingReply })]),
+        el("div", { class: "q", text: q.question_sanitized }),
+        q.teacher_reply ? el("div", { class: "reply" }, [el("strong", { text: t().teacherReplied + " : " }), document.createTextNode(q.teacher_reply)]) : null,
+      ]));
+    }
+  } catch { inner.append(el("p", { class: "muted", text: t().needOnline })); }
+}
 
-  const questionsPanel = el("div", { class: "card panel" }, [el("h2", { text: t().myQuestions })]);
-  if (sessionValid() && online) {
-    try {
-      const r = await api("/teacher/my-questions");
-      const qs = r.ok ? r.data.questions || [] : [];
-      if (!qs.length) questionsPanel.append(el("p", { class: "muted", text: t().noQuestions }));
-      for (const q of qs) {
-        questionsPanel.append(el("div", { class: "msg" }, [
-          el("div", { class: "head" }, [document.createTextNode(formatDate(q.created_at)),
-            q.unite ? el("span", { class: "badge", text: t().unit + " " + q.unite }) : null,
-            el("span", { class: q.status === "replied" ? "badge" : "badge warn", text: q.status === "replied" ? t().replied : t().waitingReply })]),
-          el("div", { class: "q", text: q.question_sanitized }),
-          q.teacher_reply ? el("div", { class: "reply" }, [el("strong", { text: t().teacherReplied + " : " }), document.createTextNode(q.teacher_reply)]) : null,
-        ]));
-      }
-    } catch { questionsPanel.append(el("p", { class: "muted", text: t().needOnline })); }
-  } else {
-    questionsPanel.append(el("p", { class: "muted", text: sessionValid() ? t().needOnline : t().notSignedIn }));
-  }
-
-  fill(box, el("h1", { text: t().meTitle }), renderLanguagePicker(), accountPanel, packPanel, aiPanel, display, questionsPanel, renderPhotoCredits());
+async function renderMe() {
+  const box = $("meBox");
+  const name = config.app_name || "Atelia";
+  const user = sessionValid() ? session.user : null;
+  const roleName = !user ? "" : user.role === "admin" ? t().adminRole : user.role === "teacher" ? t().teacherRole : t().student;
+  const list = chaptersList || [];
+  const finished = list.filter((ch) => unitStatus(unitProgress(ch)) === "completed").length;
+  const signOut = async () => {
+    try { if (online) await api("/auth/logout", { method: "POST" }); } catch { /* hors-ligne : on efface quand même */ }
+    clearSession();
+    if (config.auth_required) showAuth(); else renderMe();
+  };
+  const howList = el("ul", { style: "margin:0;padding-left:18px;display:grid;gap:6px" }, MODE_IDS.map((id) =>
+    el("li", {}, [el("b", { text: t().modes[id].label + " : " }), document.createTextNode(t().modes[id].help)])));
+  fill(box,
+    el("section", { class: "hero" }, [
+      ...doodles([["book", "right: 20px; top: 16px", 34]]),
+      el("div", { class: "wrap" }, el("div", { class: "me-id" }, [
+        el("span", { class: "initial", "aria-hidden": "true", text: (user?.username || "?").slice(0, 1).toUpperCase() }),
+        el("span", {}, [el("b", { text: user ? user.username : t().notSignedIn }), el("span", { text: [roleName, subjectName() + " " + levelName()].filter(Boolean).join(" · ") })]),
+      ])),
+    ]),
+    el("div", { class: "wrap page-body", style: "gap:12px" }, [
+      el("div", { class: "card me-row", style: "cursor:default" }, [el("span", { class: "ic" }, icon("book", 20, 2.2)),
+        el("span", { class: "txt" }, [el("b", { text: t().subjectRow }), el("small", { text: subjectName() + " · " + levelName() })])]),
+      renderLanguagePicker(),
+      meRow("target", t().myProgress, t().progressSub(progress.minutes || 0, finished), () => showView("progress")),
+      meMore("download", t().onThisPhone, t().onThisPhoneSub(packMeta?.chapters || 0), [el("p", { class: "muted", text: t().loading })],
+        async (inner) => fill(inner, ...(await packPanels()))),
+      meMore("contrast", t().display, "", [readerTools()]),
+      meMore("teacher", t().myQuestions, t().teacherQuestionsSub, [el("p", { class: "muted", text: t().loading })], loadMyQuestions),
+      meMore("help", t().howWorks(name), t().howWorksSub, [howList, el("p", { class: "small-print", style: "text-align:left", text: t().smallPrint(name) })]),
+      renderPhotoCredits(),
+      el("div", { class: "foot-links" }, [
+        user ? el("span", { class: "muted", style: "font-size:14px;align-self:center", text: t().sessionEnds + " " + formatDate(session.exp) }) : el("span"),
+        user ? el("button", { class: "link-btn", type: "button", text: t().signOut, onclick: signOut })
+          : el("button", { class: "btn btn-blue btn-small", type: "button", text: t().signIn, onclick: () => showAuth() }),
+      ]),
+    ]),
+  );
 }
 
 // ---------- espace enseignant / admin ----------
@@ -1774,23 +2395,22 @@ async function start() {
   await loadConfig();
 
   subjectKey = subjectKeyFor(config.matiere) || "physics";
-  $("brand").textContent = config.app_name || "Atelia";
   document.title = (config.app_name || "Atelia") + " AI tutor";
   storageKey = "atelia-chat-" + (config.matiere || "default");
   unite = readJSON(storageKey + "-unite", null);
   if (unite && !themeList().some((th) => th.unite === unite)) unite = null;
-  messages = readJSON(storageKey, []);
 
   if (sessionValid() && online) {
     try { const r = await api("/auth/me"); if (r.ok) { session.user = r.data; writeJSON("atelia-session", session); } } catch { /* hors-ligne */ }
   }
+  loadConvs();
   if (config.auth_required && !sessionValid()) {
-    if (!online && pack) { offlineGrace = true; currentView = "tutor"; }
+    if (!online && pack) { offlineGrace = true; currentView = "home"; }
     else { currentView = "auth"; }
   }
   applyLanguage();
   if (currentView === "auth") showAuth();
-  if (messages.length) scrollToEnd();
+  checkReminders();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

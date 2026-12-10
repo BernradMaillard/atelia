@@ -4,7 +4,7 @@
 // - Petit modèle Qwen2.5 (optionnel) : la bibliothèque Transformers.js est gardée ici après le premier
 //   téléchargement ; les fichiers du modèle sont gardés par Transformers.js dans le cache du navigateur.
 // Changer SW_VERSION à chaque mise à jour des fichiers de /web pour que les téléphones la reçoivent.
-const SW_VERSION = "atelia-v10-2026-12-10";
+const SW_VERSION = "atelia-v11-2026-12-10";
 // Le serveur répond « Vary: Origin, Accept-Encoding » : les modules JS et les polices arrivent avec un en-tête
 // Origin que le précache n'avait pas. Les fichiers sont statiques, donc on ignore Vary pour les retrouver hors-ligne.
 const MATCH = { ignoreVary: true };
@@ -125,4 +125,15 @@ self.addEventListener("fetch", (event) => {
   }
   // Les autres appels (questions, chapitres, espace enseignant) passent toujours par le réseau :
   // hors-ligne, l'application répond elle-même avec le pack téléchargé.
+});
+
+// Un rappel du planning touché dans la barre de notifications : on ouvre (ou on remet devant) l'application.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => new URL(c.url).pathname === "/");
+      return open ? open.focus() : self.clients.openWindow("/");
+    })
+  );
 });
