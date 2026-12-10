@@ -90,7 +90,6 @@ const TEXT = {
     chaptersUnavailable: "Chapters are not available. Download the offline pack when you are online.",
     muraho: (name) => (name ? "Muraho, " + name + "!" : "Muraho!"),
     continueLabel: "Continue", pickUp: "Pick up where you left off.",
-    recommendedStart: "Recommended unit · Guided path ready.",
     yourUnits: (n) => "Your " + n + " units",
     savedCount: (n) => n + " on this phone",
     unitShort: (n) => "Unit " + n,
@@ -215,7 +214,6 @@ const TEXT = {
     chaptersUnavailable: "Imitwe ntiboneka. Bika imitwe nugira interineti.",
     muraho: (name) => (name ? "Muraho, " + name + "!" : "Muraho!"),
     continueLabel: "Komeza", pickUp: "Komeza aho wari ugeze.",
-    recommendedStart: "Umutwe w'ibanze · Inzira iyobowe irahari.",
     yourUnits: (n) => "Imitwe yawe " + n,
     savedCount: (n) => n + " kuri iyi telefoni",
     unitShort: (n) => "Umutwe " + n,
@@ -1167,19 +1165,22 @@ function markSectionRead(u, secId) {
   }
 }
 
+// Dernière unité ouverte, par élève : un téléphone partagé ne montre pas la progression d'un autre.
+const lastUnitKey = () => "atelia-last-unit-" + (session?.user?.username || "guest");
+
 function renderContinueHero(chapters, saved) {
-  const lastU = readJSON("atelia-last-unit", null);
-  const heroCh = chapters.find((c) => c.unite === lastU) || chapters.find((c) => c.unite === 5) || chapters[0];
+  const lastU = readJSON(lastUnitKey(), null);
+  // Seulement quand l'élève a déjà ouvert une unité : rien à « continuer » avant.
+  const heroCh = lastU == null ? null : chapters.find((c) => c.unite === lastU);
   if (!heroCh) return null;
   const meta = unitMeta(heroCh.unite);
-  const isLast = lastU != null && heroCh.unite === lastU;
   const title = cleanUnitTheme(heroCh.theme);
   const card = el("button", { class: "card hero-continue", type: "button", onclick: () => openChapter(heroCh.unite) }, [
     el("div", { class: "hero-thumb" }, [unitImage(heroCh.unite, title, true)]),
     el("div", { class: "hero-body" }, [
       el("span", { class: "hero-kicker", text: t().unitShort(heroCh.unite) + " · " + (saved.has(heroCh.unite) ? t().savedOffline : t().onlineOnly) }),
       el("span", { class: "hero-title", text: title }),
-      el("span", { class: "hero-sub", text: isLast ? t().pickUp : t().recommendedStart }),
+      el("span", { class: "hero-sub", text: t().pickUp }),
     ]),
     el("span", { class: "hero-cta", text: t().continueLabel + " →" }),
   ]);
@@ -1249,7 +1250,7 @@ async function renderChapters() {
 
 async function openChapter(u, sectionId = null) {
   openUnit = u;
-  writeJSON("atelia-last-unit", u);
+  writeJSON(lastUnitKey(), u);
   await renderReader(sectionId);
 }
 
