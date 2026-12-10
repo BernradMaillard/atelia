@@ -135,6 +135,30 @@ data/
   par exemple avec `ocrmypdf` dans un notebook Kaggle ou Colab gratuit, puis remettez le PDF obtenu dans `data/`.
 - Les PDF gardent leur numéro de page : l'API le renvoie dans les sources.
 - Supprimez les deux fichiers `exemple_…` : ils ne servent qu'aux tests.
+
+### Transcrire un manuel PDF en Markdown (recommandé pour les manuels du REB)
+
+Le texte des PDF du REB est souvent mal encodé (formules, symboles, lettres grecques). Le script Python
+`scripts/transcription/transcrire.py` extrait tout le contenu d'un manuel et le convertit en fichiers `.md`,
+un par unité :
+
+- **texte** décodé à partir des polices du PDF (plus de « ͶǤʹǤͳ » à la place de « 4.2.1 ») ;
+- **formules** converties en LaTeX (`$...$`, `$$...$$`), ou gardées en image si la lecture est douteuse ;
+- **figures** recadrées et enregistrées dans `images/`, insérées à leur place dans le texte ;
+- **tableaux** en tableaux Markdown, titres et listes reconnus, en-têtes et pieds de page retirés ;
+- un repère `<!-- pdf-page: N -->` en tête de chaque page, pour citer la page du livre.
+
+```bash
+pip install -r scripts/transcription/requirements.txt   # + Tesseract (voir le README du script)
+python scripts/transcription/transcrire.py data/cours/REB_Physics_S6_Student_Book.pdf --out sortie_markdown
+```
+
+Copiez ensuite les fichiers d'un livre (`Unit-*.md`, `00-Introduction.md` et `images/`) dans
+`data/cours/Student_Book/` (ou `Teacher_Guide/`, `Experiments_Guide/`), puis lancez `python -m rag.ingest`.
+Quand ce dossier existe, l'indexation lit le Markdown **à la place** du PDF du même livre ; les citations
+gardent le nom du PDF et ses numéros de page. Supprimez le dossier pour revenir au PDF. Les figures sont
+servies par l'application sous `/media/<livre>/<image>` (jamais le texte ni les PDF). Détails :
+[`scripts/transcription/README.md`](scripts/transcription/README.md).
 - Après chaque ajout : `python -m rag.ingest` (en ligne, Render le fait à chaque déploiement).
 
 ## 4. Mettre l'API en ligne gratuitement (Render)

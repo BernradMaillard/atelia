@@ -43,12 +43,18 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  PDF["data/cours (3 manuels REB S6)<br/>data/sujets (26 épreuves NESA)"] --> ING["rag/ingest.py<br/>texte + tableaux Markdown (pdfplumber)<br/>unités (rag/units.py), sections, nettoyage"]
-  ING --> CH["index/chunks.json<br/>≈ 2 600 passages"]
+  SRC["3 manuels REB S6 (PDF)"] --> TR["scripts/transcription/transcrire.py<br/>texte décodé, formules LaTeX, figures, tableaux"]
+  TR --> MD["data/cours/Student_Book, Teacher_Guide, Experiments_Guide<br/>un .md par unité + images/"]
+  MD --> ING["rag/ingest.py<br/>unités, sections, passages<br/>(le Markdown remplace le PDF du même livre)"]
+  SUJ["data/sujets (26 épreuves NESA, PDF)"] --> ING
+  ING --> CH["index/chunks.json<br/>≈ 2 950 passages"]
   ING --> CP["index/chapters.json<br/>14 unités en sections"]
   ING --> OP["index/offline_pack.json<br/>8 chapitres, sans le guide de l'enseignant"]
   TRS["scripts/pretranslate_offline.py<br/>(traduction RW relue par un natif)"] --> OP
 ```
+
+Les figures des manuels sont servies par l'application sous `/media/<livre>/<image>` et gardées hors-ligne
+après la première lecture d'une leçon.
 
 Le guide de l'enseignant (`Teacher_Guide`) sert à la recherche du tuteur mais n'est **jamais** montré dans le
 lecteur des élèves ni mis dans le pack hors-ligne.
