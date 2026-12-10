@@ -192,3 +192,22 @@ def test_colour_tokens_follow_60_30_10_and_stay_readable():
     assert _contrast(token("muted"), "#FFFFFF") >= 4.5     # texte secondaire sur fond blanc
     assert _contrast(token("muted"), token("surface")) >= 4.5
     assert _contrast(token("ink"), "#FFFFFF") >= 7
+
+
+def test_tutor_screen_is_decluttered_like_the_mockup():
+    """Retour téléphone (« c'est saturé ») : en-tête court, pas de compteur de jeu ni de grand titre sur le tuteur,
+    modes en sélecteur simple, boutons plats ; la langue se choisit dans « Me » (et sur l'écran de connexion)."""
+    index_html = (WEB / "index.html").read_text(encoding="utf-8")
+    styles_css = (WEB / "styles.css").read_text(encoding="utf-8")
+    app_js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert 'id="courseLine"' not in index_html            # « Physics · Se… » tronqué : redondant avec le chapitre
+    assert 'class="goal"' not in index_html               # barre 0/5, flamme, étoile retirées du tuteur
+    welcome = app_js[app_js.index("function renderWelcome"):app_js.index("function renderAll")]
+    assert "t().title(" not in welcome and "t().lead" not in welcome and "smallPrint(" not in welcome
+    assert "border-bottom-width: 4px" not in styles_css   # plus de relief « 3D »
+    assert "box-shadow: 0 4px 0" not in styles_css
+    assert "text-transform: uppercase" not in styles_css  # plus de majuscules criardes
+    assert "langGroup\").hidden" in app_js                # sélecteur d'en-tête seulement sur l'écran de connexion
+    assert "renderLanguagePicker" in app_js               # langue en tête de « Me »
+    buildmodes = app_js[app_js.index("function buildModes"):app_js.index("function themeList")]
+    assert "icon(" not in buildmodes                      # modes : texte seul

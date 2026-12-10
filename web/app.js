@@ -14,7 +14,7 @@ const SEQUENCE_TOPIC = "radioactive-decay";
 // Les textes en kinyarwanda doivent être relus par un locuteur natif avant le pilote.
 const TEXT = {
   en: {
-    langName: "English", aiBadgeTitle: "Artificial intelligence",
+    langName: "English", language: "Language", aiBadgeTitle: "Artificial intelligence",
     chapterLabel: "Chapter", allChapters: (s) => s + ": all chapters", loading: "Loading your course",
     unavailable: "Course not available", newChat: "New chat", ask: "Ask", yourMessage: "Your message",
     modesGroup: "What do you want the tutor to do?", daysInRow: " days in a row", points: " points",
@@ -22,7 +22,7 @@ const TEXT = {
     modes: {
       explication: { label: "Explain", help: "Explains a topic step by step.", placeholder: "Ask about a topic" },
       indice: { label: "Hint", help: "Gives you a clue, not the answer.", placeholder: "Paste your question" },
-      correction: { label: "Check answer", help: "Says what is right and what to fix.", placeholder: "Question and your answer" },
+      correction: { label: "Check", help: "Says what is right and what to fix.", placeholder: "Question and your answer" },
       entrainement: { label: "Practice", help: "Writes a new exam-style exercise.", placeholder: "Name a topic" },
     },
     practiceHelp: "Write your answer to the exercise.", practicePlaceholder: "Your answer",
@@ -141,7 +141,7 @@ const TEXT = {
     loadFailed: "Could not load. Try again.",
   },
   rw: {
-    langName: "Ikinyarwanda", aiBadgeTitle: "Ubwenge buhangano (AI)",
+    langName: "Ikinyarwanda", language: "Ururimi", aiBadgeTitle: "Ubwenge buhangano (AI)",
     chapterLabel: "Umutwe", allChapters: (s) => s + ": imitwe yose", loading: "Turimo gutegura isomo",
     unavailable: "Isomo ntiriboneka", newChat: "Ikiganiro gishya", ask: "Baza", yourMessage: "Ubutumwa bwawe",
     modesGroup: "Urashaka ko umufasha agukorera iki?", daysInRow: " iminsi ikurikiranye", points: " amanota",
@@ -371,6 +371,7 @@ function addPoints(points) {
   showProgress(true);
 }
 function showProgress(animate) {
+  if (!$("goalFill")) return; // compteur de jeu retiré du tuteur (écran épuré) ; la progression reste enregistrée
   $("streakN").textContent = progress.streak;
   $("streak").classList.toggle("off", !(progress.streak > 0 && progress.lastDay === dayKey()));
   $("xpN").textContent = progress.xp;
@@ -699,7 +700,6 @@ function renderWelcome() {
   const examples = el("div", { class: "examples" });
   for (const ex of list) {
     examples.append(el("button", { class: "card example", type: "button", onclick: () => { setMode(ex.mode); send(ex.text); } }, [
-      el("span", { class: "tile" }, icon(ex.mode, 22, 2.4)),
       el("span", {}, [el("span", { class: "kind", text: t().modes[ex.mode].label }), document.createTextNode(ex.text)]),
     ]));
   }
@@ -708,10 +708,8 @@ function renderWelcome() {
       logoAvatar(),
       el("div", { class: "card bubble-say", text: t().greeting(name) }),
     ]),
-    el("div", {}, [el("h1", { text: t().title(subjectName()) }), el("p", { class: "lead", text: t().lead })]),
     list.length ? el("p", { class: "section-label", text: t().tryThese }) : null,
     examples,
-    el("p", { class: "small-print", text: t().smallPrint(name) }),
   ]);
 }
 
@@ -740,7 +738,7 @@ function buildModes() {
   modesBox.setAttribute("aria-label", t().modesGroup);
   for (const id of MODE_IDS) {
     modesBox.append(el("button", { class: "mode", type: "button", "data-mode": id, "aria-pressed": String(id === mode),
-      onclick: () => { setMode(id); input.focus(); } }, [icon(id, 20, 2.6), el("span", { text: t().modes[id].label })]));
+      onclick: () => { setMode(id); input.focus(); } }, [el("span", { text: t().modes[id].label })]));
   }
 }
 
@@ -972,6 +970,7 @@ function updateTabs() {
 
 function showView(name) {
   currentView = name;
+  $("langGroup").hidden = name !== "auth";
   for (const v of ["auth", "tutor", "chapters", "sequence", "me", "teacher"]) $("view-" + v).hidden = v !== name;
   updateTabs();
   if (name === "chapters") renderChapters();
@@ -992,10 +991,6 @@ function applyLanguage() {
   $("newChat").setAttribute("aria-label", t().newChat); $("newChat").title = t().newChat;
   $("send").textContent = t().ask;
   $("inputLabel").textContent = t().yourMessage;
-  $("goalBar").setAttribute("aria-label", t().dailyGoal);
-  $("streakText").textContent = t().daysInRow;
-  $("xpText").textContent = t().points;
-  $("courseLine").textContent = [subjectName(), levelName()].filter(Boolean).join(" · ");
   if ($("tutorSmallPrint")) $("tutorSmallPrint").textContent = t().smallPrintShort(config.app_name || "Atelia");
   setOnline(online);
   buildModes();
@@ -1015,6 +1010,7 @@ let authMode = "login";
 function showAuth() {
   offlineGrace = false;
   currentView = "auth";
+  $("langGroup").hidden = false;
   for (const v of ["auth", "tutor", "chapters", "sequence", "me", "teacher"]) $("view-" + v).hidden = v !== "auth";
   updateTabs();
   renderAuth();
@@ -1202,14 +1198,7 @@ async function renderChapters() {
   const saved = packUnits();
   const userLabel = session?.user?.username || "";
   const headRow = el("div", { class: "chapters-hero-head" }, [
-    el("div", {}, [
-      el("h1", { text: t().muraho(userLabel) }),
-      el("p", { class: "lead", text: t().chaptersLead }),
-    ]),
-    el("span", { class: "streak-chip", title: t().dailyGoal }, [
-      icon("correction", 15, 2.8),
-      el("span", { text: progress.streak > 0 ? t().streakCount(progress.streak) : t().goal(Math.min(progress.today, DAILY_GOAL)) }),
-    ]),
+    el("h1", { text: t().muraho(userLabel) }),
   ]);
 
   const savedOnPhone = chaptersList.filter((c) => saved.has(c.unite)).length;
@@ -1488,6 +1477,15 @@ async function downloadPack(statusEl) {
 }
 
 // ---------- onglet « Moi » ----------
+function renderLanguagePicker() {
+  return el("div", { class: "card panel" }, [
+    el("h2", { text: t().language }),
+    el("div", { class: "seg", role: "group", "aria-label": t().language }, [["en", "English"], ["rw", "Ikinyarwanda"]].map(([code, label]) =>
+      el("button", { type: "button", "aria-pressed": String(lang === code), text: label,
+        onclick: () => { lang = code; writeJSON("atelia-lang", lang); applyLanguage(); } }))),
+  ]);
+}
+
 function renderPhotoCredits() {
   const list = el("ul", { class: "credits" }, PHOTO_CREDITS.map((c) => el("li", {}, [
     el("span", { text: t().unitShort(c.unit) + " · " }),
@@ -1600,7 +1598,7 @@ async function renderMe() {
     questionsPanel.append(el("p", { class: "muted", text: sessionValid() ? t().needOnline : t().notSignedIn }));
   }
 
-  fill(box, el("h1", { text: t().meTitle }), accountPanel, packPanel, aiPanel, display, questionsPanel, renderPhotoCredits());
+  fill(box, el("h1", { text: t().meTitle }), renderLanguagePicker(), accountPanel, packPanel, aiPanel, display, questionsPanel, renderPhotoCredits());
 }
 
 // ---------- espace enseignant / admin ----------
