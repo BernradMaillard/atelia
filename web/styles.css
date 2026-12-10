@@ -209,6 +209,8 @@ h1, h2, h3, .tutor-name, .unit-title, .hero-title { font-family: var(--font-titl
 .reader-body h1 { margin: 0; font-size: 26px; line-height: 1.2; }
 .reader { font-size: calc(17px * var(--reader-scale)); line-height: 1.7; }
 .reader .answer { background: none; }
+.reader img, .answer img { display: block; max-width: 100%; height: auto; margin: 14px auto; border-radius: 10px; background: #fff; }
+.reader .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
 .lesson-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; background: #fff; border-radius: 26px 26px 0 0; box-shadow: 0 -6px 20px rgba(30, 41, 53, .08);
   padding-bottom: env(safe-area-inset-bottom); }
 .lesson-actions .wrap { display: flex; gap: 10px; padding-top: 14px; padding-bottom: 18px; }

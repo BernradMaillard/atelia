@@ -237,12 +237,118 @@ def read_text(path: Path) -> list[tuple[int | None, str]]:
     return [(None, path.read_text(encoding="utf-8", errors="ignore"))]
 
 
+_PDF_PAGE_RE = re.compile(r"<!--\s*pdf-page:\s*(\d+)\s*-->")
+_MD_UNIT_RE = re.compile(r"^#\s+Unit\s+(\d{1,2})\s*:?\s*(.*?)\s*$", re.IGNORECASE | re.MULTILINE)
+_MD_IMAGE_RE = re.compile(r"\]\(images/([A-Za-z0-9_.-]+)\)")
+# Manuels transcrits en Markdown (scripts/transcription) : un dossier par livre dans data/cours/
+MD_BOOKS = ("Student_Book", "Teacher_Guide", "Experiments_Guide")
+
+
+def read_markdown_pages(path: Path) -> tuple[list[tuple[int | None, str]], dict | None]:
+    """Manuel transcrit en Markdown, un fichier par unité (« # Unit 1: Sound Waves »),
+    avec un repère « <!-- pdf-page: N --> » au début de chaque page du PDF.
+
+    Renvoie les pages (numéro de page du PDF, comme pour la lecture directe du PDF) et
+    l'unité du fichier : {"unite": 1, "theme": "Unit 1: Sound Waves"}. Les images pointent
+    vers /media/<livre>/<fichier>, servi par l'application."""
+    raw = path.read_text(encoding="utf-8", errors="ignore")
+    book = path.parent.name
+    raw = _MD_IMAGE_RE.sub(lambda m: f"](/media/{book}/{m.group(1)})", raw)
+    head = _MD_UNIT_RE.search(raw[:400])
+    unit = None
+    if head:
+        n = int(head.group(1))
+        titre = re.sub(r"(?<!^)\b(And|Of|In|The|On|To|For|A|An)\b", lambda m: m.group(1).lower(), head.group(2).strip())
+        unit = {"unite": n, "theme": f"Unit {n}: {titre}" if titre else f"Unit {n}"}
+    parts = _PDF_PAGE_RE.split(raw)
+    if len(parts) < 3:
+        return [(None, raw)], unit
+    pages = []
+    for i in range(1, len(parts) - 1, 2):
+        body = parts[i + 1].strip()
+        if body:
+            pages.append((int(parts[i]), body))
+    return pages, unit
+
+
+_MD_SECTION_RE = re.compile(r"^(?:#{2,3}\s+)?(\d{1,2})((?:\.\d{1,2}){1,2})\.?\s*:?\s+([A-Za-z][^\n]{1,100})$")
+
+
+def _nice_heading(title: str) -> str:
+    title = re.sub(r"\s+", " ", title).strip(" .:-*")
+    if title.upper() == title and any(c.isalpha() for c in title):
+        title = title.capitalize()
+    return title
+
+
+def detect_md_section(text: str, unite: int | None) -> str | None:
+    """Titre de section d'un manuel transcrit : « ## 1.4 Doppler effect » ou « ### 1.4.1 … ».
+    Seuls les titres numérotés de l'unité du fichier comptent."""
+    for line in (text or "").splitlines():
+        m = _MD_SECTION_RE.match(line.strip())
+        if m and (unite is None or int(m.group(1)) == unite) and not _TOC_DOTS_RE.search(line) and "…" not in line:
+            return f"{m.group(1)}{m.group(2)} {_nice_heading(m.group(3))}"
+    return None
+
+
+def _md_pieces(text: str, unite: int | None) -> list[str]:
+    """Découpe une page transcrite en commençant un nouveau passage à chaque titre de section,
+    pour que chaque section (même courte) garde son titre."""
+    blocks: list[list[str]] = [[]]
+    for line in text.splitlines():
+        m = _MD_SECTION_RE.match(line.strip())
+        if m and (unite is None or int(m.group(1)) == unite) and any(x.strip() for x in blocks[-1]):
+            blocks.append([])
+        blocks[-1].append(line)
+    pieces: list[str] = []
+    for block in blocks:
+        joined = "\n".join(block).strip()
+        if joined:
+            pieces.extend(chunk_text(joined))
+    return pieces
+
+
+def md_book_dir(path: Path) -> str | None:
+    """Nom du livre si le fichier est une unité d'un manuel transcrit (data/cours/Student_Book/…)."""
+    if path.suffix.lower() == ".md" and path.parent.name in MD_BOOKS:
+        return path.parent.name
+    return None
+
+
+def book_source(path: Path, data_dir: Path) -> str:
+    """Nom de la source citée. Les unités transcrites gardent le nom du PDF d'origine
+    (cours/REB_Physics_S6_Student_Book.pdf) : mêmes citations, mêmes numéros de page."""
+    book = md_book_dir(path)
+    if book:
+        settings = get_settings()
+        folder = path.parent.parent.relative_to(data_dir).as_posix()
+        return f"{folder}/REB_{settings.matiere}_{settings.niveau}_{book}.pdf"
+    return str(path.relative_to(data_dir)).replace("\\", "/")
+
+
+def files_to_index(data_dir: Path) -> list[Path]:
+    """Fichiers à indexer. Quand un manuel existe en Markdown transcrit, son PDF est laissé de côté
+    (le Markdown est plus propre : formules, symboles, figures)."""
+    files = sorted(p for p in data_dir.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED)
+    transcribed = {(p.parent.parent, p.parent.name) for p in files if md_book_dir(p)}
+    keep = []
+    for p in files:
+        if p.suffix.lower() == ".pdf" and any(
+            parent == p.parent and p.stem.endswith("_" + book) for parent, book in transcribed
+        ):
+            continue
+        keep.append(p)
+    return keep
+
+
 def read_file(path: Path) -> list[tuple[int | None, str]]:
     suffix = path.suffix.lower()
     if suffix == ".pdf":
         return read_pdf(path)
     if suffix == ".docx":
         return read_docx(path)
+    if suffix == ".md" and md_book_dir(path):
+        return read_markdown_pages(path)[0]
     return read_text(path)
 
 
@@ -734,7 +840,7 @@ def build_index(
     translations_path: Path | None = None,
 ) -> int:
     """Découpe chaque document en passages, avec leurs métadonnées : matière, thème, section, page et tableaux."""
-    files = sorted(p for p in data_dir.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED)
+    files = files_to_index(data_dir)
     chunks = []
     for path in files:
         try:
@@ -742,9 +848,13 @@ def build_index(
         except Exception as exc:  # un fichier illisible ne bloque pas les autres
             print(f"[ignoré] {path.name} : {exc}", file=sys.stderr)
             continue
-        source = str(path.relative_to(data_dir)).replace("\\", "/")
+        source = book_source(path, data_dir)
         kind = doc_type(path, data_dir)
-        units = detect_units(pages) if kind == "cours" else {}
+        md_unit = read_markdown_pages(path)[1] if md_book_dir(path) else None
+        if md_unit:
+            units = {page: (md_unit["unite"], md_unit["theme"]) for page, _ in pages if page is not None}
+        else:
+            units = detect_units(pages) if kind == "cours" else {}
         empty = True
         current_section: str | None = None
         last_unite: int | None = None
@@ -755,9 +865,9 @@ def build_index(
             if unite != last_unite:
                 current_section = None
                 last_unite = unite
-            for piece in chunk_text(text):
+            for piece in (_md_pieces(text, unite) if md_unit else chunk_text(text)):
                 empty = False
-                found_section = detect_section(piece)
+                found_section = detect_md_section(piece, unite) if md_unit else detect_section(piece)
                 if found_section:
                     current_section = found_section
                 chunks.append({

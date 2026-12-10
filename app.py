@@ -10,6 +10,7 @@ import csv
 import hmac
 import io
 import json
+import re
 import threading
 import time
 from collections import Counter, defaultdict, deque
@@ -1171,6 +1172,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/manifest.webmanifest", include_in_schema=False, response_model=None)
     def web_manifest():
         return FileResponse(WEB_DIR / "manifest.webmanifest", media_type="application/manifest+json")
+
+    # Figures des manuels transcrits (data/cours/<livre>/images/). Seules les images sont servies :
+    # ni le texte des livres, ni les PDF.
+    @app.get("/media/{book}/{name}", include_in_schema=False, response_model=None)
+    def manual_figure(book: str, name: str):
+        from rag.ingest import MD_BOOKS
+
+        if book not in MD_BOOKS or not re.fullmatch(r"[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp)", name) or ".." in name:
+            raise HTTPException(status_code=404, detail="Not found.")
+        path = settings.data_dir / "cours" / book / "images" / name
+        if not path.is_file():
+            raise HTTPException(status_code=404, detail="Not found.")
+        return FileResponse(path, headers={"Cache-Control": "public, max-age=604800"})
 
     # Fichiers statiques sous /web (déclaré après /web/config et /web/ask, qui restent prioritaires).
     app.mount("/web", StaticFiles(directory=WEB_DIR, check_dir=False), name="web")
