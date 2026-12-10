@@ -19,6 +19,37 @@ function lightStem(token) {
   return token;
 }
 
+// Texte lisible d'un passage Markdown (manuels transcrits) : sans images, titres « ## », gras,
+// ni balises LaTeX. Sert aux extraits affichés et à la recherche.
+const GREEK = { alpha: "α", beta: "β", gamma: "γ", delta: "δ", varepsilon: "ε", epsilon: "ε", theta: "θ", lambda: "λ",
+  mu: "μ", nu: "ν", pi: "π", rho: "ρ", sigma: "σ", tau: "τ", phi: "φ", varphi: "φ", omega: "ω", Delta: "Δ", Omega: "Ω",
+  times: "×", cdot: "·", approx: "≈", leq: "≤", geq: "≥", pm: "±", circ: "°", infty: "∞", rightarrow: "→" };
+
+function texPlain(tex) {
+  let t = String(tex).replace(/([_^])\{([^{}]*)\}/g, (m, s, x) => (s === "^" ? "^" : "") + x);
+  for (let i = 0; i < 3; i++) {
+    t = t.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "($1)/($2)")
+      .replace(/\\sqrt\s*\{([^{}]*)\}/g, "√($1)")
+      .replace(/\\(?:mathrm|text|mathit|operatorname|mathbf)\s*\{([^{}]*)\}/g, "$1")
+      .replace(/([_^])\{([^{}]*)\}/g, (m, s, x) => (s === "^" ? "^" : "") + x);
+  }
+  return t.replace(/\\([A-Za-z]+)/g, (m, name) => GREEK[name] || " ")
+    .replace(/[{}]/g, "").replace(/_/g, "").replace(/\s+/g, " ").trim();
+}
+
+export function plainText(md) {
+  return String(md || "")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+)\$/g, (m, a, b) => " " + texPlain(a ?? b) + " ")
+    .replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, "")
+    .replace(/^[ \t]*[-•][ \t]+/gm, "")
+    .replace(/\*\*([^*\n]+)\*\*/g, "$1")
+    .replace(/^[ \t]*\|?[ \t]*(?:-{3,}[ \t]*\|?[ \t]*)+$/gm, " ")
+    .replace(/[ \t]*\|[ \t]*/g, " · ")
+    .replace(/\s+/g, " ").replace(/(?:\s*·\s*){2,}/g, " · ").replace(/^[\s·]+|[\s·]+$/g, "").trim();
+}
+
 export function tokenize(text) {
   let s = String(text || "").toLowerCase().replace(/[œæß’]/g, (ch) => LIGATURES[ch]);
   s = s.normalize("NFKD").replace(/\p{M}/gu, "");
@@ -68,7 +99,7 @@ export class OfflineBM25 {
   constructor(pack) {
     this.pack = pack || {};
     this.chunks = Array.isArray(this.pack.offline_chunks) ? this.pack.offline_chunks : [];
-    const corpus = this.chunks.map((c) => tokenize(`${c.text || ""} ${c.source || ""} ${c.theme || ""}`));
+    const corpus = this.chunks.map((c) => tokenize(`${plainText(c.text)} ${c.source || ""} ${c.theme || ""}`));
     this.tokenSets = corpus.map((d) => new Set(d));
     this.bm25 = new BM25(corpus);
     this.sections = [];
@@ -78,9 +109,9 @@ export class OfflineBM25 {
       }
     }
     this.sectionIndex = {
-      en: new BM25(this.sections.map((s) => tokenize(`${s.title || ""} ${s.content_en || ""}`))),
+      en: new BM25(this.sections.map((s) => tokenize(`${s.title || ""} ${plainText(s.content_en)}`))),
       // En kinyarwanda, on cherche dans les deux langues : l'élève tape souvent le terme anglais du manuel.
-      rw: new BM25(this.sections.map((s) => tokenize(`${s.title || ""} ${s.content_rw || ""} ${s.content_en || ""}`))),
+      rw: new BM25(this.sections.map((s) => tokenize(`${s.title || ""} ${s.content_rw || ""} ${plainText(s.content_en)}`))),
     };
   }
 
@@ -125,7 +156,7 @@ export class OfflineBM25 {
 }
 
 function snippetAround(text, tokens, size = 220) {
-  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  const clean = plainText(text);
   const low = clean.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "");
   let at = -1;
   for (const t of tokens) { const i = low.indexOf(t); if (i >= 0 && (at < 0 || i < at)) at = i; }
@@ -135,7 +166,7 @@ function snippetAround(text, tokens, size = 220) {
 }
 
 function firstSentences(text, max = 2) {
-  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  const clean = plainText(text);
   const parts = clean.match(/[^.!?]+[.!?]+/g) || [clean];
   return parts.slice(0, max).join(" ").trim();
 }

@@ -103,6 +103,10 @@ h1, h2, h3, .tutor-name, .unit-title, .hero-title { font-family: var(--font-titl
 .hero-search { display: flex; align-items: center; gap: 10px; height: 54px; border-radius: 18px; background: rgba(255, 255, 255, .2); padding: 0 16px; margin-bottom: 52px; }
 .hero-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: #fff; outline: none; font-size: 16px; }
 .hero-search input::placeholder { color: #fff; opacity: .9; }
+/* la règle générale input:focus (fond blanc) ne doit pas toucher les champs de recherche :
+   sur le bandeau bleu, le texte blanc devenait invisible */
+.hero-search input:focus, .search-field input:focus { background: transparent; outline: none; }
+.hero-search input::-webkit-search-cancel-button { filter: brightness(0) invert(1); cursor: pointer; }
 .hero-search:focus-within { background: rgba(255, 255, 255, .28); outline: 3px solid rgba(255, 255, 255, .6); }
 .doodle { position: absolute; color: rgba(255, 255, 255, .22); pointer-events: none; }
 .page-body { display: flex; flex-direction: column; gap: 22px; padding-top: 22px; padding-bottom: 28px; }

@@ -1,6 +1,6 @@
 // Atelia — application des élèves et des enseignants (PWA, fonctionne hors-ligne sur le pack de chapitres).
 // Modules : offline-rag.js (Niveau 1, recherche BM25 sans modèle) et offline-llm.js (Niveau 2, Qwen2.5 optionnel).
-import { OfflineBM25, answerFromPack } from "./offline-rag.js";
+import { OfflineBM25, answerFromPack, plainText } from "./offline-rag.js";
 import {
   QWEN_MODELS, deviceProfile, recommendModel, loadQwenModel, generateOfflineAnswer, isModelLoaded, loadedModel,
 } from "./offline-llm.js";
@@ -554,7 +554,19 @@ function sourceName(path) {
 
 const STRAY = new RegExp("[" + String.fromCharCode(0) + "-" + String.fromCharCode(8) + String.fromCharCode(11) + "-" + String.fromCharCode(31)
   + String.fromCharCode(127) + "-" + String.fromCharCode(159) + String.fromCharCode(0xE000) + "-" + String.fromCharCode(0xF8FF) + String.fromCharCode(0xFFFD) + "]", "g");
-const cleanExtract = (text) => String(text).replace(STRAY, " ").replace(/\s+/g, " ").trim();
+// Un extrait coupé en plein mot (« ct the possible… ») commence par « … » et sans le bout de mot.
+const SHORT_WORDS = new Set("a an as at be by can do for he if in is it of on or so the to up we and are but has its not one you".split(" "));
+const cleanExtract = (text) => {
+  let s = plainText(String(text).replace(STRAY, " "));
+  if (/^[a-z]/.test(s)) {
+    const first = s.split(" ", 1)[0].replace(/[^a-z]/g, "");
+    if (first.length <= 4 && !SHORT_WORDS.has(first)) s = s.slice(s.indexOf(" ") + 1);
+    s = "… " + s;
+  }
+  // fin coupée en plein mot (« Doppler effect af ») : on s'arrête au dernier mot entier
+  if (!/[.!?:)]$/.test(s)) s = s.replace(/\s+\S{1,3}$/, "");
+  return s;
+};
 
 // replaceChildren / append sans les éléments absents (sinon le navigateur écrit « null » dans la page)
 const present = (c) => c !== null && c !== undefined && c !== false;
@@ -1415,6 +1427,13 @@ function readerTools() {
   ]);
 }
 
+// L'extrait commence souvent par le titre de la section, déjà affiché juste au-dessus.
+function withoutTitle(snippet, title) {
+  const s = String(snippet || "");
+  const tt = String(title || "").trim();
+  return tt && s.toLowerCase().startsWith(tt.toLowerCase()) ? s.slice(tt.length).replace(/^[\s:.·-]+/, "") : s;
+}
+
 function renderSearchHits(query, results, unitFilter) {
   results.replaceChildren();
   if (!query.trim() || !chaptersEngine) return;
@@ -1424,7 +1443,7 @@ function renderSearchHits(query, results, unitFilter) {
   for (const h of hits.slice(0, 8)) {
     results.append(el("button", { class: "card search-hit", type: "button", onclick: () => openChapter(h.unite, h.section_id) }, [
       el("span", { class: "where", text: cleanUnitTheme(h.theme) + " · " + h.title + (h.page ? " · p. " + h.page : "") }),
-      el("span", { class: "snip", text: h.snippet }),
+      el("span", { class: "snip", text: withoutTitle(h.snippet, h.title) }),
     ]));
   }
 }
@@ -1452,7 +1471,7 @@ const unitStatus = (p) => (p.total && p.done === p.total ? "completed" : p.done 
 const lastUnitKey = () => "atelia-last-unit-" + (session?.user?.username || "guest");
 const lastLessonKey = () => "atelia-last-lesson-" + (session?.user?.username || "guest");
 const firstSentence = (text) => { const s = cleanExtract(text || "").replace(/^(UNIT\s*\d+\s*)/i, ""); const m = s.match(/^.{20,180}?[.!?](\s|$)/); return m ? m[0].trim() : s.slice(0, 140); };
-const readMinutes = (sec) => Math.max(1, Math.round(String(sec.content_en || "").split(/\s+/).length / 180));
+const readMinutes = (sec) => Math.max(1, Math.round(plainText(sec.content_en).split(/\s+/).length / 180));
 
 // ---------- accueil ----------
 function continueCard() {
@@ -2000,7 +2019,7 @@ function renderPlanner() {
   const dayItems = items.filter((r) => r.date === planDay).sort((a, b) => a.time.localeCompare(b.time));
   fill(box,
     el("section", { class: "hero" }, [
-      ...doodles([["bulb", "left: 46%; top: 62px", 24], ["time", "right: 34%; top: 14px", 22]]),
+      ...doodles([["time", "left: 16px; bottom: 14px", 22]]),
       el("div", { class: "wrap" }, [
         el("div", { class: "hero-top", style: "justify-content:space-between" }, [
           el("h1", { style: "font-size:22px", text: t().planTitle }),
